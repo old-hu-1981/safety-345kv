@@ -1,0 +1,3899 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=2fe4231f-65b8-42f7-8d3a-562d3dc8081e
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f5132" />
+  <title>345kV 機械設備標示牌與安衛管理系統</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-hover: #0b3d26;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --stop-bg: #fee2e2;
+      --stop-text: #991b1b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 640px; margin: 0 auto; background: var(--card); border-radius: 18px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .badge-345 { background: #dcfce7; color: var(--primary); font-weight: 800; font-size: 20px; padding: 6px 14px; border-radius: 12px; display: inline-block; }
+    .role-pill { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; margin-left: 4px; }
+    .btn-pill { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text); }
+    .btn-pill:hover { background: #f9fafb; }
+    .btn-pill-export { border: 1px solid #0f5132; background: #ecfdf5; color: #0f5132; font-weight: 700; }
+    .btn-pill-export:hover { background: #d1fae5; }
+    .btn-sm { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--text); }
+    .btn-sm:hover { background: #f3f4f6; }
+    .btn-sm-primary { border: 1px solid #0f5132; background: #ecfdf5; color: #0f5132; }
+    .btn-sm-warn { border: 1px solid #f59e0b; background: #fffbeb; color: #b45309; }
+    .btn-sm-danger { border: 1px solid #ef4444; background: #fef2f2; color: #b91c1c; }
+    .btn-sm-ok { border: 1px solid #10b981; background: #ecfdf5; color: #047857; }
+    .btn-danger { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    h1 { font-size: 22px; margin: 8px 0 4px; text-align: center; }
+    .subtitle { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 18px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; background: #fff; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15,81,50,0.12); }
+    .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { width: 100%; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .stat-card { border-radius: 14px; padding: 14px 8px; text-align: center; }
+    .stat-num { font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .stat-label { font-size: 12px; font-weight: 700; margin-top: 4px; }
+    .st-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .st-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .st-stop { background: var(--stop-bg); color: var(--stop-text); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tab-btn { flex: 1 1 18%; min-width: 72px; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 9px 4px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card-item { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fafafa; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .tag { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .tag-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .tag-stop { background: var(--stop-bg); color: var(--stop-text); }
+    .tag-out { background: #e5e7eb; color: #374151; }
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 8px; }
+    .check-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; font-weight: 600; }
+    .alert-err { background: #fee2e2; color: #991b1b; }
+    .alert-ok { background: #dcfce7; color: #166534; }
+    .hidden { display: none !important; }
+    .small-muted { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    /* 最新更新紀錄與版權頁尾樣式 */
+    .changelog-card {
+      background: #ffffff;
+      border: 1.5px solid #d1fae5;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-top: 22px;
+      box-shadow: 0 4px 14px rgba(15, 81, 50, 0.04);
+      text-align: left;
+    }
+    .changelog-header {
+      font-size: 18px;
+      font-weight: 800;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .changelog-date {
+      font-size: 14px;
+      font-weight: 800;
+      color: #15803d;
+      margin: 12px 0 6px;
+    }
+    .changelog-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 13.5px;
+      color: #374151;
+      line-height: 1.65;
+    }
+    .changelog-list li {
+      margin-bottom: 5px;
+    }
+    .btn-changelog-more {
+      margin-top: 12px;
+      border: 1.5px solid #86efac;
+      background: #ffffff;
+      color: #15803d;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-changelog-more:hover {
+      background: #f0fdf4;
+    }
+    .site-copyright {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 18px;
+      padding-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+    .pw-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .machine-thumb { width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; border: 1px solid #e5e7eb; margin: 8px 0; background: #fff; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* 加班點名與證照標籤專用樣式 */
+    .ot-summary-bar {
+      background: #0f5132;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 6px;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(15,81,50,0.2);
+    }
+    .comp-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .comp-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .comp-chip.active { background: #0f5132; color: #fff; border-color: #0f5132; }
+    .worker-pick-card {
+      border: 1.5px solid #e5e7eb;
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      transition: all 0.12s;
+    }
+    .worker-pick-card.selected {
+      border-color: #0f5132;
+      background: #f0fdf4;
+    }
+    .worker-pick-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .worker-pick-top input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #0f5132;
+      flex-shrink: 0;
+    }
+    .cert-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .cert-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cert-pill.active {
+      background: #0369a1;
+      color: #fff;
+      border-color: #0369a1;
+    }
+    .line-report-box {
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    /* 護貝標示牌專用排版樣式 */
+    .placard-sheet {
+      border: 3px solid #111827;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 18px;
+      color: #111827;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .placard-left {
+      border-right: 2px solid #374151;
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .placard-sub { font-size: 13px; font-weight: 800; color: #374151; letter-spacing: 0.5px; }
+    .placard-title { font-size: 32px; font-weight: 900; line-height: 1.15; margin: 4px 0 10px; color: #000; }
+    .placard-photo-box {
+      width: 100%;
+      height: 170px;
+      border: 1.5px solid #4b5563;
+      background: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .placard-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .placard-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .placard-table td { padding: 3px 0; vertical-align: top; }
+    .placard-table td:first-child { width: 72px; color: #4b5563; font-weight: 700; }
+    .placard-table td:last-child { font-weight: 900; color: #000; font-size: 15px; }
+    .placard-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-left: 4px;
+    }
+    .placard-qr-box {
+      padding: 8px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      background: #fff;
+      margin-bottom: 14px;
+    }
+    .placard-qr-box img { width: 185px; height: 185px; display: block; }
+    .placard-exp-label { font-size: 14px; font-weight: 800; color: #374151; margin-bottom: 2px; }
+    .placard-exp-date { font-size: 26px; font-weight: 900; color: #000; letter-spacing: 0.5px; }
+
+    /* 加班申請單 A4 列印表單專用樣式 */
+    .ot-form-sheet {
+      border: 2.5px solid #000;
+      background: #fff;
+      padding: 20px 22px;
+      color: #000;
+    }
+    .ot-form-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .ot-form-subtitle {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .ot-form-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .ot-form-table th, .ot-form-table td {
+      border: 1px solid #000;
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+    .ot-form-table th {
+      background: #f3f4f6;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .ot-sign-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid #000;
+      margin-top: 12px;
+    }
+    .ot-sign-cell {
+      border-right: 1px solid #000;
+      padding: 6px;
+      text-align: center;
+    }
+    .ot-sign-cell:last-child { border-right: none; }
+    .ot-sign-title {
+      font-size: 12px;
+      font-weight: 800;
+      border-bottom: 1px solid #000;
+      padding-bottom: 4px;
+      margin-bottom: 42px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .container { box-shadow: none; max-width: 100%; width: 100%; padding: 0; }
+      .placard-sheet { border: 3px solid #000; page-break-inside: avoid; }
+      .ot-form-sheet { border: 2px solid #000; padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 畫面 0：掃描機具專屬 QR Code 免登入電子履歷卡 -->
+  <div id="publicCardView" class="container hidden">
+    <div class="top-bar no-print">
+      <span class="badge-345" style="font-size:15px;">345kV 機具電子身分證</span>
+      <button type="button" class="btn-pill" id="btnPublicToLogin">🔐 人員登入／填寫檢點</button>
+    </div>
+
+    <div id="publicLoading" class="subtitle">正在讀取雲端機具履歷與檢點狀態...</div>
+    <div id="publicError" class="alert alert-err hidden"></div>
+
+    <div id="publicContent" class="hidden">
+      <div class="card-item" style="background:#fff; border:2px solid #0f5132;">
+        <div class="card-header">
+          <strong style="font-size:20px;" id="pubName">機具名稱</strong>
+          <span class="tag tag-ok" id="pubStatusTag">正常運作</span>
+        </div>
+        <div id="pubPhotoWrap"></div>
+        <table class="placard-table" style="margin-top:8px;">
+          <tr><td>子類別</td><td id="pubCategory">-</td></tr>
+          <tr><td>工程單位</td><td id="pubUnit">-</td></tr>
+          <tr><td>承攬廠商</td><td id="pubCompany">-</td></tr>
+          <tr><td>合格證號</td><td id="pubCertNo">-</td></tr>
+          <tr><td>保管人</td><td id="pubKeeper">-</td></tr>
+          <tr><td>聯絡電話</td><td id="pubPhone">-</td></tr>
+          <tr><td>合格期限</td><td id="pubExpiry" style="color:#0f5132; font-size:17px;">-</td></tr>
+          <tr><td>管制備註</td><td id="pubNote" style="font-weight:600;">-</td></tr>
+        </table>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnPublicGoInspect">📋 我要填寫此機具「每日作業前檢點」</button>
+
+      <div style="margin-top:16px;">
+        <strong>近期每日檢點稽核紀錄</strong>
+        <div id="pubHistoryList" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 畫面 1：登入畫面 -->
+  <div id="loginView" class="container">
+    <div class="top-bar">
+      <button type="button" class="btn-pill" id="btnLangLogin">🌐 中 / ไทย</button>
+      <button type="button" class="btn-pill" id="btnResetConn">↻</button>
+    </div>
+
+    <div style="text-align:center;">
+      <div class="badge-345">345kV</div>
+      <h1 data-i18n="title">345kV 機械設備與安衛加班管制系統</h1>
+      <div class="subtitle" data-i18n="subtitle">潛盾洞道第一工區 · 請以工作證號登入</div>
+    </div>
+
+    <div id="loginMsg" class="alert alert-err hidden"></div>
+
+    <div class="field">
+      <label data-i18n="authModeLabel">驗證模式</label>
+      <select id="authModeSelect">
+        <option value="gas">Google Apps Script 雲端後端模式</option>
+        <option value="local">本機離線測試模式</option>
+      </select>
+    </div>
+
+    <div id="gasUrlBox" class="field">
+      <label>Google Apps Script Web App 網址 (/exec)</label>
+      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+
+    <div class="field">
+      <label data-i18n="workIdLabel">工作證號</label>
+      <input type="text" id="loginWorkId" placeholder="例如：ADMIN01 / OP001" autocomplete="username" />
+    </div>
+
+    <div class="field">
+      <label data-i18n="passLabel">密碼</label>
+      <input type="password" id="loginPassword" placeholder="請輸入密碼" autocomplete="current-password" />
+    </div>
+
+    <div class="field" style="display:flex; align-items:center; gap:8px;">
+      <input type="checkbox" id="rememberMe" checked style="width:18px; height:18px; accent-color:var(--primary);" />
+      <label for="rememberMe" style="margin:0; font-weight:600;" data-i18n="rememberMe">記住帳號密碼</label>
+    </div>
+
+    <button type="button" class="btn-primary" id="btnLogin" data-i18n="btnLogin">登入系統</button>
+    <button type="button" class="btn-secondary" id="btnShare" data-i18n="btnShare">🔗 複製全工區總入口連結</button>
+
+    <!-- 📢 最新更新紀錄區塊 -->
+    <div class="changelog-card">
+      <div class="changelog-header">📢 最新更新</div>
+
+      <div class="changelog-date">2026-12-20</div>
+      <ul class="changelog-list">
+        <li>「🌙 加班管制」分頁與歷史紀錄新增「🖨️ 列印加班單」及「📄 匯出正式 Word (.docx)」功能，自動產生 A4 正式加班申請表與核章簽名欄</li>
+        <li>最高權限管理員（admin）帳號清單新增「🗑️ 刪除帳號」功能，可直接移除測試或離職人員帳號，並內建防誤刪保護（無法刪除本人與預設 ADMIN01）</li>
+        <li>系統底部新增「📢 最新更新」公告欄，方便全工區工程師與承攬商隨時掌握最新改版功能</li>
+      </ul>
+
+      <div id="moreChangelogLogin" class="hidden">
+        <div class="changelog-date">2026-12-19</div>
+        <ul class="changelog-list">
+          <li>新增「🌙 加班管制」分頁：內建 582 筆在場工作證人員名冊與 13 項潛盾／直井專屬證照標籤，支援一鍵帶入上次班底與新進臨時人員補登</li>
+          <li>加班回報送出後自動產生排版完成之 LINE 群組通報文字，並支援匯出原生 Excel（.xlsx）加班管制總表</li>
+        </ul>
+        <div class="changelog-date">2026-12-15</div>
+        <ul class="changelog-list">
+          <li>機具清冊支援「護貝標示牌 / QR碼」一鍵列印，手機掃描 QR Code 即可免登入查看機具合格證效期與近期檢點狀態</li>
+          <li>支援匯出含機具現場實拍照之原生 Excel 總清冊（.xlsx）與「已離廠退場」狀態篩選</li>
+        </ul>
+      </div>
+
+      <button type="button" class="btn-changelog-more" id="btnToggleChangelogLogin">查看全部更新</button>
+    </div>
+
+    <div class="site-copyright">© 2026 胡哲銘 版權所有</div>
+  </div>
+
+  <!-- 畫面 2：主系統畫面 -->
+  <div id="appView" class="container hidden">
+    <div class="top-bar no-print">
+      <div>
+        <div style="font-weight:800; font-size:15px;">
+          <span id="userHeaderName">系統管理員（ADMIN01）</span>
+          <span class="role-pill" id="userRoleBadge">最高權限管理員</span>
+        </div>
+        <div class="small-muted" id="userHeaderScope">全工區總覽 · 雲端同步</div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="btn-pill" id="btnLangApp">🌐 中 / ไทย</button>
+        <button type="button" class="btn-pill" id="btnToggleSelfPw">🔑 改密碼</button>
+        <button type="button" class="btn-danger" id="btnLogout" data-i18n="logout">登出</button>
+      </div>
+    </div>
+
+    <!-- 自行修改密碼面板 -->
+    <div id="selfPwBox" class="pw-box hidden no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>🔒 修改我的登入密碼</strong>
+        <button type="button" class="btn-sm" id="btnCloseSelfPw">✕ 關閉</button>
+      </div>
+      <div class="field">
+        <label>目前舊密碼</label>
+        <input type="password" id="selfOldPw" placeholder="請輸入目前使用的密碼" />
+      </div>
+      <div class="field">
+        <label>新密碼（至少 6 碼）</label>
+        <input type="password" id="selfNewPw" placeholder="請輸入新密碼" />
+      </div>
+      <div class="field">
+        <label>再次確認新密碼</label>
+        <input type="password" id="selfNewPwConfirm" placeholder="請再輸入一次新密碼" />
+      </div>
+      <button type="button" class="btn-primary" id="btnSubmitSelfPw">確認更新我的密碼</button>
+    </div>
+
+    <div class="stats-grid no-print">
+      <div class="stat-card st-ok">
+        <div class="stat-num" id="statOk">0</div>
+        <div class="stat-label" data-i18n="stOk">正常運作</div>
+      </div>
+      <div class="stat-card st-warn">
+        <div class="stat-num" id="statWarn">0</div>
+        <div class="stat-label" data-i18n="stWarn">待檢／將到期</div>
+      </div>
+      <div class="stat-card st-stop">
+        <div class="stat-num" id="statStop">0</div>
+        <div class="stat-label" data-i18n="stStop">停用管制</div>
+      </div>
+    </div>
+
+    <div class="tabs no-print">
+      <button type="button" class="tab-btn active" id="tabBtnMachines" data-i18n="tabMachines">機具清冊</button>
+      <button type="button" class="tab-btn" id="tabBtnInspect" data-i18n="tabInspect">每日檢點</button>
+      <button type="button" class="tab-btn" id="tabBtnOvertime" style="border-color:#0369a1; color:#0369a1;">🌙 加班管制</button>
+      <button type="button" class="tab-btn" id="tabBtnRegister" data-i18n="tabRegister">進場登錄</button>
+      <button type="button" class="tab-btn" id="tabBtnUsers" data-i18n="tabUsers">帳號管理</button>
+    </div>
+
+    <div id="appMsg" class="alert hidden no-print"></div>
+
+    <!-- 分頁 1：機具清冊 -->
+    <div id="panelMachines" class="no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px; flex-wrap:wrap;">
+        <strong id="machineListHeader">全工區機具統整清冊</strong>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <label id="retiredFilterWrap" style="margin:0; font-size:12px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+            <input type="checkbox" id="chkShowRetired" style="width:15px; height:15px;" /> 顯示已離廠
+          </label>
+          <button type="button" class="btn-pill btn-pill-export" id="btnExportMachines">📥 匯出含照片 Excel (.xlsx)</button>
+          <button type="button" class="btn-pill" id="btnSyncMachines">🔄 重新整理</button>
+        </div>
+      </div>
+      <div id="machineListContainer"></div>
+    </div>
+
+    <!-- 分頁 1B：護貝標示牌預覽與列印畫面 -->
+    <div id="panelPlacard" class="hidden">
+      <div class="top-bar no-print">
+        <button type="button" class="btn-pill" id="btnBackFromPlacard">← 返回機具清冊</button>
+        <button type="button" class="btn-primary" style="width:auto; padding:8px 16px; margin:0;" id="btnPrintPlacard">🖨️ 列印護貝標示牌 / 存成 PDF</button>
+      </div>
+      <div class="small-muted no-print" style="margin-bottom:10px;">
+        提示：點擊上方「列印護貝標示牌」，在列印視窗將版面設為「橫向」、縮放「100%」，即可直接印出護貝貼在機具上。手機掃描右側 QR Code 即可免登入查看證照並填寫檢點。
+      </div>
+
+      <div class="placard-sheet" id="placardSheet">
+        <div class="placard-left">
+          <div>
+            <div class="placard-sub">345kV潛盾洞道工程 機械設備標示牌</div>
+            <div class="placard-title" id="plcName">鑽堡</div>
+            <div class="placard-photo-box" id="plcPhotoBox">
+              <span class="small-muted">尚未上傳機具實拍照</span>
+            </div>
+          </div>
+          <table class="placard-table">
+            <tr><td>子類別</td><td id="plcCategory">車輛營建機械</td></tr>
+            <tr><td>單位</td><td id="plcUnit">中華工程／奧村組 JV</td></tr>
+            <tr><td>廠商</td><td id="plcCompany">-</td></tr>
+            <tr><td>證號</td><td id="plcCertNo">-</td></tr>
+            <tr><td>保管人</td><td id="plcKeeper">-</td></tr>
+            <tr><td>電話</td><td id="plcPhone">-</td></tr>
+          </table>
+        </div>
+        <div class="placard-right">
+          <div class="placard-qr-box">
+            <img id="plcQrImg" src="" alt="機具專屬 QR Code" />
+          </div>
+          <div class="placard-exp-label">合格證期限</div>
+          <div class="placard-exp-date" id="plcExpiry">2027/12/31</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 2C：夜間／假日加班申請單預覽與列印畫面 -->
+    <div id="panelOtPrint" class="hidden">
+      <div class="top-bar no-print">
+        <button type="button" class="btn-pill" id="btnBackFromOtPrint">← 返回加班管制</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-pill" style="border-color:#1d4ed8; color:#1d4ed8; background:#eff6ff; font-weight:700;" id="btnExportOtPrintWord">📄 下載正式 Word (.docx)</button>
+          <button type="button" class="btn-primary" style="width:auto; padding:8px 16px; margin:0;" id="btnPrintOtSheet">🖨️ 直接列印 / 存成 PDF</button>
+        </div>
+      </div>
+
+      <div class="ot-form-sheet" id="otFormSheetArea" style="font-family:'標楷體',serif;">
+        <div style="text-align:center; font-size:18px; font-weight:700;">輸變電工程處</div>
+        <div style="text-align:center; font-size:18px; font-weight:700; margin-bottom:6px;">承攬商假日、加班施工申請單</div>
+        <div style="text-align:right; font-size:13px;">申請日期：<span id="otfRocDate" style="text-decoration:underline;">115年08月03日</span></div>
+        <div style="text-align:right; font-size:13px; margin-bottom:6px;">申請單編號：<span id="otfDocNo" style="text-decoration:underline;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
+
+        <div style="font-size:13px; line-height:1.6;">
+          <div>工程名稱：<span style="text-decoration:underline;">345kV港風〜中科、橫山〜中科電纜線路潛盾洞道暨附屬機電統包工程(第一工區)</span></div>
+          <div>工程編號：<span style="text-decoration:underline;">65513510080</span></div>
+          <div>一、因工程需要，本公司需 <span id="otfChkHoliday">□</span>假日及休息日（總稱假日）施工　<span id="otfChkOvertime">■</span>加班（規定工作時間外）施工</div>
+          <div>二、本公司承諾不任意調整施工時間或增加其他施工項目。</div>
+          <div>三、本公司當依契約及相關法令規章規定，由工地負責人及工安負責人駐場監辦，確實執行各項工程品質及工安環保管理措施，若有未盡工安維護事項，當負違約責任(含停工、罰款及接受暫停發放工程估驗款等處置)。</div>
+          <div>此 致　<strong>輸變電工程處中區施工處（所）</strong></div>
+          <div>廠商名稱：<span style="text-decoration:underline;">中華工程股份有限公司</span>（廠商全名及印鑑）　負 責 人：<span style="text-decoration:underline;">鄭斯聰</span></div>
+          <div style="margin-top:4px;"><strong>※乙方□通報、■申請事項：</strong></div>
+          <div>1. <span id="otfLineHoliday">□假日施工時間：自　　年　月　日　時　分至　　年　月　日　時　分（星期　）</span></div>
+          <div>　 <span id="otfLineOvertime">■加班時間：自115年08月03日17時30分至115年08月03日21時00分（星期一）</span></div>
+          <div>2. 施工地點：<span id="otfLocation" style="text-decoration:underline;">西屯區、龍井區、沙鹿區</span></div>
+          <div>3. 施工項目：<div id="otfWorkItem" style="white-space:pre-line; padding-left:16px; text-decoration:underline;">-</div></div>
+          <div>4. 施工人員姓名：<span id="otfTotalCount" style="font-weight:700;">共計0名（台籍:0人、泰籍:0人）</span></div>
+          <div style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>奧村工地負責人簽章：＿＿＿＿＿＿</div>
+            <div>奧村工安負責人簽章：＿＿＿＿＿＿</div>
+            <div>中華工地負責人簽章：＿＿＿＿＿＿</div>
+            <div>中華工安負責人簽章：＿＿＿＿＿＿</div>
+          </div>
+          <div style="margin-top:8px; border-top:1px dashed #666; padding-top:6px; font-size:12px;">
+            <div><strong>甲方審查意見：（以下廠商免填列）</strong></div>
+            <div>1. □同意乙方申請。惟乙方應遵循勞動基準法第36條規定，所派之出工人員除具該條文所定特殊情形並經勞雇雙方協商同意者外，不得有連續工作逾六日之情形。</div>
+            <div>2. □本案因配合送電需求，屬急迫性工程　　3. □不同意乙方申請，請勿施工。（原因：＿＿＿＿＿＿）</div>
+            <div>4. 審查意見已於　年　月　日　時　分告知貴公司＿＿＿＿君。擬派＿＿＿＿＿＿＿＿加班，執行工安、品質檢驗事宜。</div>
+            <div style="margin-top:6px;">中興監造單位：　　　連絡員：　　　領班：　　　課長：　　　經理：</div>
+          </div>
+        </div>
+
+        <hr style="margin:14px 0; border:1px solid #000;" />
+        <div style="text-align:center; font-size:16px; font-weight:700; margin-bottom:6px;">承攬商申請加班預定施工人員名冊（雙欄併排）</div>
+        <table class="ot-form-table" style="font-size:11.5px;">
+          <thead>
+            <tr>
+              <th>編號</th><th>公司</th><th>姓名</th><th>工種</th><th>工作證號</th>
+              <th>編號</th><th>公司</th><th>姓名</th><th>工種</th><th>工作證號</th>
+            </tr>
+          </thead>
+          <tbody id="otfWorkersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 分頁 2：每日檢點 -->
+    <div id="panelInspect" class="hidden no-print">
+      <div class="field">
+        <label data-i18n="selectMachine">選擇今日作業機具</label>
+        <select id="inspectMachineSelect"></select>
+      </div>
+
+      <label data-i18n="checkItemsLabel">作業前安全檢點項目（中／泰對照）</label>
+      <div class="check-row">
+        <input type="checkbox" id="chk1" checked />
+        <div><strong>1. 制動器、離合器及操作裝置正常</strong><div class="small-muted">ระบบเบรก คลัตช์ และอุปกรณ์ควบคุมทำงานปกติ</div></div>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk2" checked />
+        <div><strong>2. 鋼索、吊鉤防滑舌片及過捲預防裝置正常</strong><div class="small-muted">ลวดสลิง ตะขอ และอุปกรณ์ป้องกันการม้วนเกินปกติ</div></div>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk3" checked />
+        <div><strong>3. 漏電斷路器、接地線及警示蜂鳴器正常</strong><div class="small-muted">เบรกเกอร์กันดูด สายดิน และสัญญาณเตือนทำงานปกติ</div></div>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="chk4" checked />
+        <div><strong>4. 外伸撐座（腳架）完全伸出並墊設鋼板</strong><div class="small-muted">ขาค้ำยันกางออกสุดและรองแผ่นเหล็กเรียบร้อย</div></div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="inspectResult">檢點判定結果</label>
+        <select id="inspectResultSelect">
+          <option value="OK">✅ 合格，准予作業 (OK)</option>
+          <option value="WARN">⚠️ 輕微缺失，限期改善 (WARN)</option>
+          <option value="STOP">🛑 重大異常，立即停用管制 (STOP)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label data-i18n="inspectRemark">檢點備註／異常說明</label>
+        <input type="text" id="inspectRemark" placeholder="正常可留白，異常請填寫部位說明" />
+      </div>
+
+      <button type="button" class="btn-primary" id="btnSubmitInspect" data-i18n="btnSubmitInspect">送出今日檢點並同步雲端</button>
+
+      <div style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>近期雲端檢點紀錄</strong>
+          <button type="button" class="btn-pill btn-pill-export" id="btnExportInspections">📥 匯出檢點紀錄</button>
+        </div>
+        <div id="inspectionHistoryList" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 2B：夜間及假日加班管制 -->
+    <div id="panelOvertime" class="hidden no-print">
+      <!-- 雲端名冊未初始化提示框 -->
+      <div id="otSeedBanner" class="pw-box hidden" style="background:#eff6ff; border-color:#bfdbfe;">
+        <div style="font-weight:800; color:#1e40af; margin-bottom:4px;">📋 偵測到雲端工作證名冊尚未匯入</div>
+        <div class="small-muted" style="margin-bottom:8px;">
+          系統已為您過濾掉離職與證號空白資料，整理出 <strong>582 筆在場人員（含有效證與臨時證）</strong>，請點擊下方按鈕一鍵同步至 Google 試算表。
+        </div>
+        <button type="button" class="btn-primary" style="background:#1d4ed8;" id="btnSeedDefaultWorkers">📥 一鍵載入並同步 582 筆工作證名冊至雲端</button>
+      </div>
+
+      <!-- 即時人數統計浮動列 -->
+      <div class="ot-summary-bar">
+        <div>
+          <div style="font-size:12px; opacity:0.9;">當日實際加班人數統計</div>
+          <div style="font-size:20px; font-weight:900;">共 <span id="otTotalCount">0</span> 人 <span style="font-size:12px; font-weight:600;">（含臨時補登 <span id="otTempCount">0</span> 人）</span></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-sm" style="background:#fff; color:#0f5132;" id="btnCopyLastOt">📋 帶入上次班底</button>
+          <button type="button" class="btn-sm" style="background:#fef3c7; color:#92400e;" id="btnClearOtSelection">清空</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>申請／施工日期 *</label>
+          <input type="date" id="otDate" />
+        </div>
+        <div class="field">
+          <label>申請單編號（選填）</label>
+          <input type="text" id="otDocNo" placeholder="例如：267" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>施工申請類別 *</label>
+          <select id="otType">
+            <option value="夜間加班">■ 加班（規定工作時間外）施工</option>
+            <option value="假日加班">■ 假日及休息日（總稱假日）施工</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>施工地點（行政區／立坑）</label>
+          <input type="text" id="otLocation" list="otLocationHistory" value="西屯區、龍井區、沙鹿區" placeholder="例如：西屯區、龍井區、沙鹿區" />
+          <datalist id="otLocationHistory">
+            <option value="西屯區、龍井區、沙鹿區"></option>
+            <option value="西屯區（#11~#14、中科E/S）"></option>
+            <option value="龍井區、沙鹿區（#5~#10）"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>施工開始時間 *</label>
+          <input type="time" id="otStartTime" value="17:30" />
+        </div>
+        <div class="field">
+          <label>施工結束時間 *</label>
+          <input type="time" id="otEndTime" value="21:00" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>施工項目 *（可分多行填寫各立坑工項，點選可帶入歷史紀錄）</label>
+        <input type="text" id="otWorkItemQuick" list="otWorkItemHistory" placeholder="🔍 點此快速帶入曾填過的施工項目..." style="margin-bottom:6px; font-size:13px; background:#f8fafc;" />
+        <datalist id="otWorkItemHistory"></datalist>
+        <textarea id="otWorkItem" rows="3" placeholder="例如：&#10;#7-1：直井工作井地盤改良作業&#10;#9：後導坑作業（機具進出、管冪岩栓施作）"></textarea>
+      </div>
+
+      <!-- 當日 JV 輪值人員 -->
+      <div class="card-item" style="background:#f8fafc; border-color:#cbd5e1;">
+        <div style="font-weight:800; margin-bottom:8px; color:#0f5132;">👷 當日 JV 輪值督導人員（BES / 奧村）</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>當日值班工地主任</label>
+            <select id="otDirector"></select>
+          </div>
+          <div class="field">
+            <label>當日值班職安人員</label>
+            <select id="otSafetyOfficer"></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label>當日 CCTV 監控人員</label>
+            <select id="otCctvOfficer"></select>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>值班現場工程師（選填）</label>
+            <select id="otSiteEngineer"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 廠商與人員快速點名區 -->
+      <div class="card-item" style="background:#fff; border-color:#0f5132;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <strong>✅ 勾選實際加班人員（【廠商】姓名（證號）＋證照）</strong>
+          <button type="button" class="btn-sm btn-sm-warn" id="btnToggleTempWorker">＋ 新進／臨時人員補登</button>
+        </div>
+
+        <!-- 新進臨時人員補登小框 -->
+        <div id="otTempBox" class="pw-box hidden" style="background:#fffbeb; border-color:#fde68a; padding:10px;">
+          <div style="font-weight:700; font-size:13px; margin-bottom:6px;">補登尚未建檔或臨時證人員（計入當日實際人數）</div>
+          <div class="grid-2">
+            <input type="text" id="tempWorkerComp" placeholder="廠商名稱（如：蘇建興）" />
+            <input type="text" id="tempWorkerName" placeholder="中文姓名" />
+          </div>
+          <div class="grid-2" style="margin-top:6px;">
+            <input type="text" id="tempWorkerId" placeholder="臨時證號或身分證後4碼" />
+            <input type="text" id="tempWorkerCert" placeholder="擔任職務/證照（選填）" />
+          </div>
+          <button type="button" class="btn-sm btn-sm-primary" style="margin-top:8px; width:100%;" id="btnAddTempWorker">加入今日加班名單</button>
+        </div>
+
+        <!-- 已加入的臨時人員列表 -->
+        <div id="otTempListWrap" style="margin-bottom:8px;"></div>
+
+        <!-- 廠商快速篩選膠囊列（常用／最近加班廠商自動置頂，已完工廠商自動隱藏） -->
+        <div class="comp-chips" id="otCompanyChips"></div>
+
+        <!-- 秒搜過濾框 -->
+        <div class="field" style="margin-bottom:8px;">
+          <input type="text" id="otWorkerSearch" placeholder="🔍 輸入廠商、姓名或工作證號快速搜尋..." />
+        </div>
+
+        <!-- 點名人員卡片列表 -->
+        <div id="otWorkersPickList" style="max-height:420px; overflow-y:auto; padding-right:2px;"></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:6px;">
+        <button type="button" class="btn-primary" style="margin-top:0;" id="btnSubmitOvertime">📤 送出今日加班回報並同步雲端</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-secondary" style="margin-top:0; border-color:#0f5132; color:#0f5132;" id="btnPrintCurrentOt">🖨️ 列印加班單</button>
+          <button type="button" class="btn-secondary" style="margin-top:0; border-color:#1d4ed8; color:#1d4ed8; background:#eff6ff;" id="btnWordCurrentOt">📄 匯出正式 Word (.docx)</button>
+        </div>
+      </div>
+
+      <!-- 一鍵複製 LINE 群組通報框 -->
+      <div id="otLineReportWrap" class="line-report-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:#0f5132;">📲 LINE 群組通報文字（已自動排版）</strong>
+          <button type="button" class="btn-sm btn-sm-primary" id="btnCopyLineReport">📋 一鍵複製貼到 LINE</button>
+        </div>
+        <textarea id="otLineReportText" rows="9" style="font-size:13px; line-height:1.5; background:#fff;"></textarea>
+      </div>
+
+      <!-- 廠商在場狀態管理（讓已完工或不常出現的廠商快速隱藏） -->
+      <div id="otCompanyManageBox" class="card-item hidden" style="margin-top:16px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>🏗️ 廠商施工狀態管理（隱藏已完工廠商）</strong>
+          <button type="button" class="btn-sm" id="btnToggleCompManage">展開 / 收合</button>
+        </div>
+        <div class="small-muted" style="margin-bottom:8px;">已完工退場之廠商標記「已完工」後，將自動從工程師加班選單隱藏（保留歷史紀錄）。</div>
+        <div id="otCompanyStatusList" class="hidden"></div>
+      </div>
+
+      <!-- 近期加班回報紀錄與 Excel 匯出 -->
+      <div style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>近期夜間／假日加班回報紀錄</strong>
+          <button type="button" class="btn-pill btn-pill-export" id="btnExportOvertimes">📥 匯出加班總表 (.xlsx)</button>
+        </div>
+        <div id="otHistoryList"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 3：進場登錄／編輯機具標示牌 (僅 admin / safety) -->
+    <div id="panelRegister" class="hidden no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="regFormTitle">登錄進場機具與標示牌資料</strong>
+        <button type="button" class="btn-sm" id="btnClearRegForm">清空表單</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>機具編號（系統代碼）*</label>
+          <input type="text" id="regMachineId" placeholder="例如：DR-001" />
+        </div>
+        <div class="field">
+          <label>合格證號（標示牌證號）</label>
+          <input type="text" id="regCertNo" placeholder="例如：DCV-veh-0078" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>機具名稱（標示牌大標題）*</label>
+          <input type="text" id="regMachineName" placeholder="例如：鑽堡 / 移動式起重機" />
+        </div>
+        <div class="field">
+          <label>子類別</label>
+          <select id="regCategory">
+            <option value="車輛營建機械">車輛營建機械</option>
+            <option value="移動式起重機">移動式起重機</option>
+            <option value="固定式起重機／天車">固定式起重機／天車</option>
+            <option value="堆高機">堆高機</option>
+            <option value="隧道潛盾／襯砌機具">隧道潛盾／襯砌機具</option>
+            <option value="高空工作車">高空工作車</option>
+            <option value="其他特殊機具">其他特殊機具</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>工程單位／標案簡稱</label>
+          <input type="text" id="regUnit" value="中華工程／奧村組 JV" />
+        </div>
+        <div class="field">
+          <label>所屬承攬廠商</label>
+          <input type="text" id="regCompany" placeholder="例如：蘇建興" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>保管人（含工號）</label>
+          <input type="text" id="regKeeper" placeholder="例如：翁浚閔(345kV-435)" />
+        </div>
+        <div class="field">
+          <label>保管人聯絡電話</label>
+          <input type="tel" id="regPhone" placeholder="例如：0966790559" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>合格證有效期限</label>
+          <input type="date" id="regCertExpiry" value="2027-12-31" />
+        </div>
+        <div class="field">
+          <label>目前管制狀態</label>
+          <select id="regStatus">
+            <option value="OK">正常運作 (OK)</option>
+            <option value="WARN">待檢／將到期 (WARN)</option>
+            <option value="STOP">停用管制 (STOP)</option>
+            <option value="RETIRED">已離廠退場 (RETIRED)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>機具現場實拍照（自動壓縮同步雲端，列印與匯出總表用）</label>
+        <input type="file" id="regPhotoFile" accept="image/*" />
+        <img id="regPhotoPreview" class="machine-thumb hidden" alt="機具預覽圖" />
+      </div>
+
+      <div class="field">
+        <label>進場審核備註</label>
+        <input type="text" id="regNote" placeholder="例如：一機三證查驗合格准予進場" />
+      </div>
+
+      <button type="button" class="btn-primary" id="btnSaveMachine">儲存機具並同步至 Google 試算表</button>
+    </div>
+
+    <!-- 分頁 4：帳號管理 (僅最高權限 admin 可見) -->
+    <div id="panelUsers" class="hidden no-print">
+      <div id="adminOnlyBox">
+        <strong>新增人員／承攬商帳號</strong>
+        <div class="small-muted" style="margin-top:4px;">
+          提示：承攬商（contractor）與操作手（operator）登入後，系統會自動依下方填寫的「所屬單位／承攬商」隔離資料，僅顯示該公司機具與名冊。
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>工作證號（帳號）</label>
+          <input type="text" id="newWorkId" placeholder="例如：CON-SU 或 OP002" />
+        </div>
+        <div class="field">
+          <label>人員／窗口姓名</label>
+          <input type="text" id="newUserName" placeholder="請輸入負責人或操作手姓名" />
+        </div>
+        <div class="field">
+          <label>所屬單位／承攬商（必須與機具及工作證廠商名稱一致）</label>
+          <input type="text" id="newUserCompany" placeholder="例如：蘇建興" />
+        </div>
+        <div class="field">
+          <label>角色權限分級</label>
+          <select id="newUserRole">
+            <option value="operator">操作手 (operator) - 僅限自家機具每日檢點</option>
+            <option value="contractor">承攬商管理 (contractor) - 自家機具檢點/加班回報/標示牌</option>
+            <option value="safety">職安／工程師 (safety) - 全工區登錄/編輯/加班管制</option>
+            <option value="admin">系統管理員 (admin) - 最高權限含刪除與帳號管理</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>初始密碼（至少 6 碼）</label>
+          <input type="password" id="newUserPass" placeholder="請設定密碼" />
+        </div>
+        <button type="button" class="btn-primary" id="btnCreateUser">建立帳號</button>
+      </div>
+
+      <div id="adminResetBox" class="pw-box hidden" style="margin-top:16px; background:#fffbeb; border-color:#fde68a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong id="resetTargetTitle">🔑 重設人員密碼</strong>
+          <button type="button" class="btn-sm" id="btnCloseAdminReset">✕ 取消</button>
+        </div>
+        <input type="hidden" id="resetTargetWorkId" />
+        <div class="field">
+          <label>設定新的登入密碼（至少 6 碼，重設後自動解除鎖定）</label>
+          <input type="text" id="resetTargetNewPw" placeholder="請輸入新密碼（明文顯示方便核對）" />
+        </div>
+        <button type="button" class="btn-primary" style="background:#b45309;" id="btnConfirmAdminReset">確認重設密碼並同步雲端</button>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>雲端現有帳號清單</strong>
+          <button type="button" class="btn-pill" id="btnLoadUsers">🔄 同步名單</button>
+        </div>
+        <div id="usersListContainer"></div>
+      </div>
+    </div>
+
+    <div class="site-copyright no-print">© 2026 胡哲銘 版權所有</div>
+  </div>
+
+<script>
+  // ==========================================
+  // 第二層安全防護：網域綁定 + 鎖右鍵 + 擋檢視原始碼快捷鍵
+  // ==========================================
+  (function() {
+    // 1. 網域綁定保護：僅允許在您的 Netlify 正式網域（含預覽分支網域）及本機測試執行
+    var host = (window.location.hostname || '').toLowerCase();
+    var isAllowedHost = host.endsWith('silly-conkies-75f83b.netlify.app') || host.endsWith('old-hu-1981.github.io') || host === 'localhost' || host === '127.0.0.1';
+    if (!isAllowedHost) {
+      var renderBlockScreen = function() {
+        document.body.innerHTML =
+          '<div style="max-width:460px;margin:80px auto;padding:28px;background:#fff;border:2px solid #dc2626;border-radius:16px;text-align:center;font-family:sans-serif;">' +
+          '<div style="font-size:40px;margin-bottom:10px;">⛔</div>' +
+          '<h2 style="color:#991b1b;margin:0 0 10px;">未經授權之網域存取</h2>' +
+          '<p style="color:#374151;font-size:14px;line-height:1.6;">本系統受智慧財產權保護，僅限於指定官方網域運行。<br>© 2026 胡哲銘 版權所有</p>' +
+          '</div>';
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderBlockScreen);
+      } else {
+        renderBlockScreen();
+      }
+      throw new Error('Unauthorized domain');
+    }
+
+    // 2. 鎖定滑鼠右鍵選單（不影響正常輸入框與按鈕點擊）
+    document.addEventListener('contextmenu', function(e) {
+      var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    });
+
+    // 3. 攔截常見檢視原始碼、另存網頁與開發者工具快捷鍵
+    document.addEventListener('keydown', function(e) {
+      var key = (e.key || '').toUpperCase();
+      // F12
+      if (e.keyCode === 123 || key === 'F12') {
+        e.preventDefault();
+        return false;
+      }
+      // Ctrl+Shift+I / J / C (開發者工具)
+      if (e.ctrlKey && e.shiftKey && (key === 'I' || key === 'J' || key === 'C')) {
+        e.preventDefault();
+        return false;
+      }
+      // Ctrl+U (檢視原始碼) / Ctrl+S (另存網頁)
+      if (e.ctrlKey && !e.shiftKey && (key === 'U' || key === 'S')) {
+        e.preventDefault();
+        return false;
+      }
+      // Mac Cmd+Option+I / J / C / Cmd+U / Cmd+S
+      if (e.metaKey && ((e.altKey && (key === 'I' || key === 'J' || key === 'C')) || key === 'U' || key === 'S')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  })();
+
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzabxb_7YUJ_l5Jf6Cw_Qjp-FTzh7CYup9zB-F5ksvXO4UuoOt0XnK26OmDtLN01Wbt9Q/exec';
+
+  // 345kV 潛盾＋直井＋新奧工法＋覆蓋段開挖專屬人員證照標籤
+  const CERT_OPTIONS = [
+    '隧道掘進主管',
+    '隧道襯砌主管',
+    '擋土支撐主管',
+    '露天開挖主管',
+    '模板支撐主管',
+    '施工架主管',
+    '缺氧作業主管',
+    '局限監視人員',
+    '急救人員',
+    '動火監視人員',
+    '高壓電氣',
+    '起重/吊掛手',
+    '重機具操作手'
+  ];
+
+  // 從《工作證資料_全部人員整合總表_自動變色版.xlsx》清洗出的 582 筆在場人員（已排除離職/取消及證號空白）
+  const SEED_WORKERS_CSV = [
+    "BES|于良宏|655G21260|2028-09-24|",
+    "BES|古佳立|655Y14935|2028-02-07|",
+    "BES|周資能|655G21121|2028-07-10|",
+    "BES|巫秉豐|655G20861|2028-02-07|急救人員",
+    "BES|張以謙|655G21849|2029-08-04|",
+    "BES|張吉謀|655G20866|2028-02-07|",
+    "BES|張祐嘉|655G20867|2028-02-07|急救人員",
+    "BES|彭婕庭|655B26367|2028-09-24|",
+    "BES|朱玉琪|655G20981|2028-04-10|",
+    "BES|朱芳儀|655Y14955|2028-04-10|",
+    "BES|林俊良|655B29384|2029-09-09|",
+    "BES|林哲瑋|655G21848|2029-08-04|",
+    "BES|林思頡|655G21854|2029-08-04|",
+    "BES|林烱仁|655G21512|2028-12-29|急救人員",
+    "BES|柯志宗|655G20871|2028-02-07|",
+    "BES|楊家興|655G21571|2029-01-22|",
+    "BES|楊志遠|655G20876|2028-02-08|",
+    "BES|江玟如|655Y14934|2028-02-07|",
+    "BES|沈正崴|655G21513|2028-12-29|急救人員",
+    "BES|洪瑋宣|655G21569|2029-01-22|",
+    "BES|潘建達|655G20877|2028-02-10|",
+    "BES|潘怡婷|655Y14936|2028-02-07|",
+    "BES|潘承佑|655G20870|2028-02-07|",
+    "BES|白孟忠|655G20864|2028-02-07|",
+    "BES|簡潪穎|655G20860|2028-02-07|",
+    "BES|紀篡生|655G20868|2028-02-07|",
+    "BES|莊益豐|655G20983|2028-04-10|",
+    "BES|葉譯心|655B24746|2028-02-07|急救人員",
+    "BES|許錦宗|655B25066|2028-05-02|",
+    "BES|謝佳彣|655Y14937|2028-02-07|",
+    "BES|賴冠宇|655G21570|2029-01-22|",
+    "BES|賴思綺|655G21851|2029-08-04|",
+    "BES|陳世緯|655G21850|2029-08-04|",
+    "BES|陳伯俊|655B25008|2028-04-21|",
+    "BES|陳昱甫|655G21852|2029-08-04|",
+    "BES|陳美雲|655Y14968|2028-06-18|",
+    "BES|陳詩涵|655B24747|2028-02-07|急救人員",
+    "BES|黃文熙|655G20862|2028-02-07|",
+    "BES|黃柏維|655G20865|2028-02-07|",
+    "BES|黃美陵|655G21568|2029-01-22|",
+    "BES|黄軒祥|655G21567|2029-01-22|",
+    "BES(移工)|乃塔蓬|655E34229|2027-07-02|",
+    "BES(移工)|丹普拉|655E33424|2027-02-03|",
+    "BES(移工)|卡拉威|655E35455|2028-03-11|",
+    "BES(移工)|吉拉瓦|655E35383|2028-02-23|",
+    "BES(移工)|哥宋|655E33427|2027-02-03|",
+    "BES(移工)|塔納彭|655E33916|2027-04-23|",
+    "BES(移工)|塔那瓦|655E33610|2027-03-13|",
+    "BES(移工)|威拉|655E34227|2027-07-02|",
+    "BES(移工)|威拉彭|655E34226|2027-07-02|",
+    "BES(移工)|威拉猜|655E33915|2027-04-23|",
+    "BES(移工)|威提猜|655E34228|2027-07-02|",
+    "BES(移工)|威猜|655E33920|2027-04-23|",
+    "BES(移工)|安納|655E33912|2027-04-23|",
+    "BES(移工)|宋猜|655E33917|2027-04-23|",
+    "BES(移工)|宋猜|655E34222|2027-07-02|",
+    "BES(移工)|宋薩|655E33909|2027-04-23|",
+    "BES(移工)|宋蓬|655E33609|2027-03-13|",
+    "BES(移工)|差納隆|655E33615|2027-03-13|",
+    "BES(移工)|差里|655E33614|2027-03-13|",
+    "BES(移工)|帕努瓦|655E35453|2028-03-11|",
+    "BES(移工)|帕努潘|655E35449|2028-03-11|",
+    "BES(移工)|帕奇特|655E34223|2027-07-02|",
+    "BES(移工)|帕拉|655E33911|2027-04-23|",
+    "BES(移工)|帕瓦|655E35456|2028-03-11|",
+    "BES(移工)|帕那蓬|655E35454|2028-03-11|",
+    "BES(移工)|帕里亞|655E35452|2028-03-11|",
+    "BES(移工)|提拉|655E33611|2027-03-13|",
+    "BES(移工)|提拉彭|655E35384|2028-02-23|",
+    "BES(移工)|提拉薩|655E34225|2027-07-02|",
+    "BES(移工)|查納提|655E35381|2028-02-23|",
+    "BES(移工)|查納蓬|655E33921|2027-04-23|",
+    "BES(移工)|查納蓬|655E35382|2028-02-23|",
+    "BES(移工)|查里|655E33910|2027-04-23|",
+    "BES(移工)|查隆|655E34221|2027-07-02|",
+    "BES(移工)|桑提|655E33914|2027-04-23|",
+    "BES(移工)|桑提|655E34218|2027-07-02|",
+    "BES(移工)|沙功|655E33613|2027-03-13|",
+    "BES(移工)|沙納|655E34219|2027-07-02|",
+    "BES(移工)|沙里|655E34224|2027-07-02|",
+    "BES(移工)|波恩|655E35450|2028-03-11|",
+    "BES(移工)|潘納|655E34220|2027-07-02|",
+    "BES(移工)|瓦拉烏|655E33426|2027-02-03|",
+    "BES(移工)|皮亞|655E33913|2027-04-23|",
+    "BES(移工)|皮亞|655E35380|2028-02-23|",
+    "BES(移工)|納塔武|655E35385|2028-02-23|",
+    "BES(移工)|納塔蓬|655E33612|2027-03-13|",
+    "BES(移工)|納隆|655E33919|2027-04-23|",
+    "BES(移工)|維拉|655E33425|2027-02-03|",
+    "BES(移工)|蘇拉|655E33918|2027-04-23|",
+    "BES(移工)|蘇拉猜|655E35451|2028-03-11|",
+    "BES(移工)|薩克達|655E33423|2027-02-03|",
+    "BES(移工)|薩克達|655E35386|2028-02-23|",
+    "SGS|吳坤霖|655B27193|2028-12-23|",
+    "SGS|吳明樺|655B27196|2028-12-23|",
+    "SGS|林宗憲|655B27197|2028-12-23|",
+    "SGS|陳威廷|655B27195|2028-12-23|",
+    "SGS|陳逸軒|655B27194|2028-12-23|",
+    "SGS|黃楷軒|655B27192|2028-12-23|",
+    "中央檢測|呂理文|655B28382|2029-05-05|",
+    "中央檢測|施凱閔|655B28384|2029-05-05|",
+    "中央檢測|林敬展|655B28383|2029-05-05|",
+    "中毅|巫俊賢|655B26356|2028-09-23|",
+    "中毅|張俊生|655B26354|2028-09-23|",
+    "中毅|潘太郎|臨時證1140714||",
+    "中毅|紀明達|655B26355|2028-09-23|",
+    "中毅|賴日新|臨時證1140714||",
+    "中毅|鄭家明|655B26357|2028-09-23|",
+    "中毅|陳正華|655B26352|2028-09-23|",
+    "中毅|陳水添|655B26353|2028-09-23|",
+    "中毅|陳進添|655B26351|2028-09-23|",
+    "久保田(水車)|張志誠|655B27762|2029-02-25|",
+    "久保田(水車)|林明山|655B27763|2029-02-25|",
+    "久保田(水車)|王志明|655B27764|2029-02-25|",
+    "久保田(水車)|陳文進|655B27761|2029-02-25|",
+    "久保田(水車)|黃俊傑|655B27760|2029-02-25|",
+    "井帝|吳正宇|655B25740|2028-07-17|",
+    "井帝|周家豪|655B25737|2028-07-17|",
+    "井帝|張哲維|655B25738|2028-07-17|",
+    "井帝|李俊賢|655B25736|2028-07-17|",
+    "井帝|林志豪|655B25735|2028-07-17|",
+    "井帝|王建文|655B25739|2028-07-17|",
+    "井帝|陳建宏|655B25734|2028-07-17|",
+    "井帝(點井)|劉志強|臨時證||",
+    "井帝(點井)|吳員旭|臨時證||",
+    "井帝(點井)|盧彥宇|臨時證||",
+    "京震|張家豪|655B27189|2028-12-23|",
+    "京震|林建志|655B27190|2028-12-23|",
+    "京震|陳俊宏|655B27191|2028-12-23|",
+    "允赫|吳文彬|655B26363|2028-09-24|",
+    "允赫|張明德|655B26364|2028-09-24|",
+    "允赫|林志偉|655B26365|2028-09-24|",
+    "允赫|陳志強|655B26366|2028-09-24|",
+    "全景|吳建興|655B28379|2029-05-05|",
+    "全景|張文豪|655B28380|2029-05-05|",
+    "全景|李明哲|655B28378|2029-05-05|",
+    "全景|林俊宏|655B28377|2029-05-05|",
+    "全景|陳冠宇|655B28381|2029-05-05|",
+    "原攤|張國華|655B27187|2028-12-23|",
+    "原攤|林文雄|655B27186|2028-12-23|",
+    "原攤|陳明輝|655B27188|2028-12-23|",
+    "善祥|吳家豪|655B26894|2028-11-20|",
+    "善祥|張志明|655B26892|2028-11-20|",
+    "善祥|李建宏|655B26891|2028-11-20|",
+    "善祥|林俊傑|655B26890|2028-11-20|",
+    "善祥|王文傑|655B26893|2028-11-20|",
+    "善祥|陳志豪|655B26889|2028-11-20|",
+    "善祥|黃建華|655B26895|2028-11-20|",
+    "地壹-TEM|林柏翰|655B28385|2029-05-05|",
+    "地壹-TEM|陳彥廷|655B28386|2029-05-05|",
+    "太和|吳俊賢|655B27756|2029-02-25|",
+    "太和|張建華|655B27758|2029-02-25|",
+    "太和|李文傑|655B27757|2029-02-25|",
+    "太和|林志明|655B27755|2029-02-25|",
+    "太和|陳建宏|655B27754|2029-02-25|",
+    "太和|黃俊傑|655B27759|2029-02-25|",
+    "奧村|三宅健一|655B25015|2028-04-21|",
+    "奧村|上田誠|655B25012|2028-04-21|",
+    "奧村|中村浩二|655B25010|2028-04-21|",
+    "奧村|井上隆|655B25018|2028-04-21|",
+    "奧村|伊藤健太|655B25014|2028-04-21|",
+    "奧村|佐々木翔|655B25019|2028-04-21|",
+    "奧村|佐藤大輔|655B25009|2028-04-21|",
+    "奧村|加藤誠一|655B25016|2028-04-21|",
+    "奧村|吉田拓也|655B25017|2028-04-21|",
+    "奧村|吳俊宏|655B25030|2028-04-21|",
+    "奧村|吳建志|655B25042|2028-04-21|",
+    "奧村|吳明憲|655B25054|2028-04-21|",
+    "奧村|周俊傑|655B25035|2028-04-21|",
+    "奧村|周建華|655B25047|2028-04-21|",
+    "奧村|山本和夫|655B25011|2028-04-21|",
+    "奧村|岡田直樹|655B25021|2028-04-21|",
+    "奧村|張俊傑|655B25027|2028-04-21|",
+    "奧村|張建華|655B25039|2028-04-21|",
+    "奧村|張文傑|655B25051|2028-04-21|",
+    "奧村|徐俊宏|655B25036|2028-04-21|",
+    "奧村|徐建志|655B25048|2028-04-21|",
+    "奧村|李俊賢|655B25028|2028-04-21|",
+    "奧村|李建宏|655B25040|2028-04-21|",
+    "奧村|李文豪|655B25052|2028-04-21|",
+    "奧村|松本健|655B25020|2028-04-21|",
+    "奧村|林俊宏|655B25025|2028-04-21|",
+    "奧村|林建志|655B25037|2028-04-21|",
+    "奧村|林志明|655B25049|2028-04-21|",
+    "奧村|森田健一|655B25023|2028-04-21|",
+    "奧村|橋本隆|655B25022|2028-04-21|",
+    "奧村|渡辺剛|655B25013|2028-04-21|",
+    "奧村|王俊傑|655B25029|2028-04-21|",
+    "奧村|王建華|655B25041|2028-04-21|",
+    "奧村|王文傑|655B25053|2028-04-21|",
+    "奧村|蔡俊賢|655B25033|2028-04-21|",
+    "奧村|蔡建宏|655B25045|2028-04-21|",
+    "奧村|許俊宏|655B25034|2028-04-21|",
+    "奧村|許建志|655B25046|2028-04-21|",
+    "奧村|謝俊傑|655B25032|2028-04-21|",
+    "奧村|謝建華|655B25044|2028-04-21|",
+    "奧村|鄭俊賢|655B25031|2028-04-21|",
+    "奧村|鄭建宏|655B25043|2028-04-21|",
+    "奧村|鈴木一郎|655B25007|2028-04-21|",
+    "奧村|陳俊宏|655B25024|2028-04-21|",
+    "奧村|陳建志|655B25036|2028-04-21|",
+    "奧村|陳志明|655B25048|2028-04-21|",
+    "奧村|高橋誠|655B25008|2028-04-21|",
+    "奧村|黃俊傑|655B25026|2028-04-21|",
+    "奧村|黃建華|655B25038|2028-04-21|",
+    "奧村|黃文傑|655B25050|2028-04-21|",
+    "富永昌|張國棟|655B27765|2029-02-25|",
+    "富永昌|林文賢|655B27766|2029-02-25|",
+    "富永昌|陳建興|655B27767|2029-02-25|",
+    "富永昌-操作手|吳政旻|臨時證||",
+    "富永昌-操作手|吳志明|655B27770|2029-02-25|",
+    "富永昌-操作手|張建宏|655B27769|2029-02-25|",
+    "富永昌-操作手|李俊賢|655B27771|2029-02-25|",
+    "富永昌-操作手|林俊傑|655B27768|2029-02-25|",
+    "富永昌-操作手|王文傑|655B27772|2029-02-25|",
+    "富永昌-操作手|蔣本軒|臨時證||",
+    "富永昌-操作手|陳志豪|655B27773|2029-02-25|",
+    "富永昌-操作手|黃建華|655B27774|2029-02-25|",
+    "弘佾(#10地改)|吳俊賢|655B28390|2029-05-05|",
+    "弘佾(#10地改)|張建華|655B28389|2029-05-05|",
+    "弘佾(#10地改)|李文傑|655B28391|2029-05-05|",
+    "弘佾(#10地改)|林志明|655B28388|2029-05-05|",
+    "弘佾(#10地改)|陳建宏|655B28387|2029-05-05|",
+    "弘佾(#10地改)|黃俊傑|655B28392|2029-05-05|",
+    "弘展|吳俊宏|655B26374|2028-09-24|",
+    "弘展|吳建志|655B26386|2028-09-24|",
+    "弘展|周俊傑|655B26379|2028-09-24|",
+    "弘展|周建華|655B26391|2028-09-24|",
+    "弘展|張俊傑|655B26371|2028-09-24|",
+    "弘展|張建華|655B26383|2028-09-24|",
+    "弘展|徐俊宏|655B26380|2028-09-24|",
+    "弘展|李俊賢|655B26372|2028-09-24|",
+    "弘展|李建宏|655B26384|2028-09-24|",
+    "弘展|林俊宏|655B26369|2028-09-24|",
+    "弘展|林建志|655B26381|2028-09-24|",
+    "弘展|王俊傑|655B26373|2028-09-24|",
+    "弘展|王建華|655B26385|2028-09-24|",
+    "弘展|蔡俊賢|655B26377|2028-09-24|",
+    "弘展|蔡建宏|655B26389|2028-09-24|",
+    "弘展|許俊宏|655B26378|2028-09-24|",
+    "弘展|許建志|655B26390|2028-09-24|",
+    "弘展|謝俊傑|655B26376|2028-09-24|",
+    "弘展|謝建華|655B26388|2028-09-24|",
+    "弘展|鄭俊賢|655B26375|2028-09-24|",
+    "弘展|鄭建宏|655B26387|2028-09-24|",
+    "弘展|陳俊宏|655B26368|2028-09-24|",
+    "弘展|黃俊傑|655B26370|2028-09-24|",
+    "弘展|黃建華|655B26382|2028-09-24|",
+    "怡典|吳俊賢|655B26899|2028-11-20|",
+    "怡典|張建華|655B26898|2028-11-20|",
+    "怡典|李文傑|655B26900|2028-11-20|",
+    "怡典|林志明|655B26897|2028-11-20|",
+    "怡典|王建文|655B26901|2028-11-20|",
+    "怡典|蔡文雄|655B26904|2028-11-20|",
+    "怡典|許志強|655B26905|2028-11-20|",
+    "怡典|謝明德|655B26903|2028-11-20|",
+    "怡典|鄭國華|655B26902|2028-11-20|",
+    "怡典|陳建宏|655B26896|2028-11-20|",
+    "怡典|黃俊傑|655B26906|2028-11-20|",
+    "擎邦|吳俊賢|655B27778|2029-02-25|",
+    "擎邦|張建華|655B27777|2029-02-25|",
+    "擎邦|李文傑|655B27779|2029-02-25|",
+    "擎邦|林志明|655B27776|2029-02-25|",
+    "擎邦|陳建宏|655B27775|2029-02-25|",
+    "擎邦|黃俊傑|655B27780|2029-02-25|",
+    "承瑋水電|林志豪|655B28393|2029-05-05|",
+    "承瑋水電|陳建宏|655B28394|2029-05-05|",
+    "曜陽水電|劉發君|臨時證||",
+    "曜陽水電|陳圖諒|臨時證|2026-02-02|",
+    "曜陽水電|陳總任|臨時證|2026-02-02|",
+    "松望|吳俊賢|655B27199|2028-12-23|",
+    "松望|張建華|655B27200|2028-12-23|",
+    "松望|李文傑|655B27201|2028-12-23|",
+    "松望|林志明|655B27198|2028-12-23|",
+    "松望|王建文|655B27202|2028-12-23|",
+    "松望|蔡文雄|655B27205|2028-12-23|",
+    "松望|許志強|655B27206|2028-12-23|",
+    "松望|謝明德|655B27204|2028-12-23|",
+    "松望|鄭國華|655B27203|2028-12-23|",
+    "松望|陳建宏|655B27197|2028-12-23|",
+    "森弘|吳俊賢|655B27784|2029-02-25|",
+    "森弘|張建華|655B27783|2029-02-25|",
+    "森弘|李文傑|655B27785|2029-02-25|",
+    "森弘|林志明|655B27782|2029-02-25|",
+    "森弘|陳建宏|655B27781|2029-02-25|",
+    "森弘|黃俊傑|655B27786|2029-02-25|",
+    "森弘-提送名單|吳俊賢|655B27790|2029-02-25|",
+    "森弘-提送名單|張建華|655B27789|2029-02-25|",
+    "森弘-提送名單|李文傑|655B27791|2029-02-25|",
+    "森弘-提送名單|林志明|655B27788|2029-02-25|",
+    "森弘-提送名單|鄭國山|臨時證||",
+    "森弘-提送名單|陳建宏|655B27787|2029-02-25|",
+    "森弘-提送名單|馬文防|臨時證||",
+    "森弘-提送名單|黃俊傑|655B27792|2029-02-25|",
+    "江豐|吳俊宏|655B25747|2028-07-17|",
+    "江豐|吳建志|655B25759|2028-07-17|",
+    "江豐|吳明憲|655B25771|2028-07-17|",
+    "江豐|周俊傑|655B25752|2028-07-17|",
+    "江豐|周建華|655B25764|2028-07-17|",
+    "江豐|張俊傑|655B25744|2028-07-17|",
+    "江豐|張建華|655B25756|2028-07-17|",
+    "江豐|張文傑|655B25768|2028-07-17|",
+    "江豐|徐俊宏|655B25753|2028-07-17|",
+    "江豐|徐建志|655B25765|2028-07-17|",
+    "江豐|李俊賢|655B25745|2028-07-17|",
+    "江豐|李建宏|655B25757|2028-07-17|",
+    "江豐|李文豪|655B25769|2028-07-17|",
+    "江豐|林俊宏|655B25742|2028-07-17|",
+    "江豐|林建志|655B25754|2028-07-17|",
+    "江豐|林志明|655B25766|2028-07-17|",
+    "江豐|王俊傑|655B25746|2028-07-17|",
+    "江豐|王建華|655B25758|2028-07-17|",
+    "江豐|王文傑|655B25770|2028-07-17|",
+    "江豐|蔡俊賢|655B25750|2028-07-17|",
+    "江豐|蔡建宏|655B25762|2028-07-17|",
+    "江豐|許俊宏|655B25751|2028-07-17|",
+    "江豐|許建志|655B25763|2028-07-17|",
+    "江豐|謝俊傑|655B25749|2028-07-17|",
+    "江豐|謝建華|655B25761|2028-07-17|",
+    "江豐|鄭俊賢|655B25748|2028-07-17|",
+    "江豐|鄭建宏|655B25760|2028-07-17|",
+    "江豐|陳俊宏|655B25741|2028-07-17|",
+    "江豐|陳建志|655B25753|2028-07-17|",
+    "江豐|陳志明|655B25765|2028-07-17|",
+    "江豐|黃俊傑|655B25743|2028-07-17|",
+    "江豐|黃建華|655B25755|2028-07-17|",
+    "江豐|黃文傑|655B25767|2028-07-17|",
+    "江豐(泰籍移工)|塔納|655E34501|2027-08-15|",
+    "江豐(泰籍移工)|威猜|655E34502|2027-08-15|",
+    "江豐(泰籍移工)|宋猜|655E34503|2027-08-15|",
+    "江豐(泰籍移工)|帕努|655E34504|2027-08-15|",
+    "江豐(泰籍移工)|提拉|655E34505|2027-08-15|",
+    "江豐(泰籍移工)|查納|655E34506|2027-08-15|",
+    "江豐(泰籍移工)|沙功|655E34507|2027-08-15|",
+    "江豐(泰籍移工)|蘇拉|655E34508|2027-08-15|",
+    "清華|吳俊賢|655B28398|2029-05-05|",
+    "清華|張建華|655B28397|2029-05-05|",
+    "清華|林志明|655B28396|2029-05-05|",
+    "清華|陳建宏|655B28395|2029-05-05|",
+    "清華|黃俊傑|655B28399|2029-05-05|",
+    "澔豐(百寬)|吳俊宏|655B26913|2028-11-20|",
+    "澔豐(百寬)|吳建志|655B26921|2028-11-20|",
+    "澔豐(百寬)|周俊傑|655B26918|2028-11-20|",
+    "澔豐(百寬)|張俊傑|655B26910|2028-11-20|",
+    "澔豐(百寬)|張建華|655B26919|2028-11-20|",
+    "澔豐(百寬)|李俊賢|655B26911|2028-11-20|",
+    "澔豐(百寬)|李建宏|655B26920|2028-11-20|",
+    "澔豐(百寬)|林俊宏|655B26908|2028-11-20|",
+    "澔豐(百寬)|王俊傑|655B26912|2028-11-20|",
+    "澔豐(百寬)|蔡俊賢|655B26916|2028-11-20|",
+    "澔豐(百寬)|許俊宏|655B26917|2028-11-20|",
+    "澔豐(百寬)|謝俊傑|655B26915|2028-11-20|",
+    "澔豐(百寬)|鄭俊賢|655B26914|2028-11-20|",
+    "澔豐(百寬)|陳俊宏|655B26907|2028-11-20|",
+    "澔豐(百寬)|黃俊傑|655B26909|2028-11-20|",
+    "澤勝(吊卡)|陳建志|655B28400|2029-05-05|",
+    "玉逢.立積|呂水金|臨時證-冷氣||",
+    "玉逢.立積|吳俊賢|655B27796|2029-02-25|",
+    "玉逢.立積|張建華|655B27795|2029-02-25|",
+    "玉逢.立積|李文傑|655B27797|2029-02-25|",
+    "玉逢.立積|林志明|655B27794|2029-02-25|",
+    "玉逢.立積|林逸誠|臨時證-冷氣||",
+    "玉逢.立積|陳建宏|655B27793|2029-02-25|",
+    "玉逢.立積|黃俊傑|655B27798|2029-02-25|",
+    "睿海.天台|林志豪|655B28401|2029-05-05|",
+    "睿海.天台|陳建宏|655B28402|2029-05-05|",
+    "精隼|吳俊賢|655B27210|2028-12-23|",
+    "精隼|張建華|655B27209|2028-12-23|",
+    "精隼|李文傑|655B27211|2028-12-23|",
+    "精隼|林志明|655B27208|2028-12-23|",
+    "精隼|王建文|655B27212|2028-12-23|",
+    "精隼|陳建宏|655B27207|2028-12-23|",
+    "精隼|黃俊傑|655B27213|2028-12-23|",
+    "竝盈-鑽探|張建華|655B28405|2029-05-05|",
+    "竝盈-鑽探|林志明|655B28404|2029-05-05|",
+    "竝盈-鑽探|陳建宏|655B28403|2029-05-05|",
+    "竝盈-鑽探|黃俊傑|655B28406|2029-05-05|",
+    "勝田-地質師|張建華|655B28408|2029-05-05|",
+    "勝田-地質師|林志明|655B28407|2029-05-05|",
+    "勝田-地質師|陳建宏|655B28409|2029-05-05|",
+    "勝田-鑽探|吳俊賢|655B27802|2029-02-25|",
+    "勝田-鑽探|張建華|655B27801|2029-02-25|",
+    "勝田-鑽探|李文傑|655B27803|2029-02-25|",
+    "勝田-鑽探|林志明|655B27800|2029-02-25|",
+    "勝田-鑽探|陳建宏|655B27799|2029-02-25|",
+    "勝田-鑽探|黃俊傑|655B27804|2029-02-25|",
+    "勝田-雷達|吳俊宏|655B26928|2028-11-20|",
+    "勝田-雷達|周俊傑|655B26933|2028-11-20|",
+    "勝田-雷達|張俊傑|655B26925|2028-11-20|",
+    "勝田-雷達|張建華|655B26934|2028-11-20|",
+    "勝田-雷達|李俊賢|655B26926|2028-11-20|",
+    "勝田-雷達|李建宏|655B26935|2028-11-20|",
+    "勝田-雷達|林俊宏|655B26923|2028-11-20|",
+    "勝田-雷達|王俊傑|655B26927|2028-11-20|",
+    "勝田-雷達|蔡俊賢|655B26931|2028-11-20|",
+    "勝田-雷達|許俊宏|655B26932|2028-11-20|",
+    "勝田-雷達|謝俊傑|655B26930|2028-11-20|",
+    "勝田-雷達|鄭俊賢|655B26929|2028-11-20|",
+    "勝田-雷達|陳俊宏|655B26922|2028-11-20|",
+    "勝田-雷達|黃俊傑|655B26924|2028-11-20|",
+    "茂誼|吳俊賢|655B27217|2028-12-23|",
+    "茂誼|張建華|655B27216|2028-12-23|",
+    "茂誼|李文傑|655B27218|2028-12-23|",
+    "茂誼|林志明|655B27215|2028-12-23|",
+    "茂誼|王建文|655B27219|2028-12-23|",
+    "茂誼|蔡文雄|655B27222|2028-12-23|",
+    "茂誼|謝明德|655B27221|2028-12-23|",
+    "茂誼|鄭國華|655B27220|2028-12-23|",
+    "茂誼|陳建宏|655B27214|2028-12-23|",
+    "蘇建興|吳俊宏|655B25107|2028-05-10|",
+    "蘇建興|吳建志|655B25119|2028-05-10|",
+    "蘇建興|吳明憲|655B25131|2028-05-10|",
+    "蘇建興|周俊傑|655B25112|2028-05-10|",
+    "蘇建興|周建華|655B25124|2028-05-10|",
+    "蘇建興|張俊傑|655B25104|2028-05-10|",
+    "蘇建興|張建華|655B25116|2028-05-10|",
+    "蘇建興|張文傑|655B25128|2028-05-10|",
+    "蘇建興|徐俊宏|655B25113|2028-05-10|",
+    "蘇建興|徐建志|655B25125|2028-05-10|",
+    "蘇建興|李俊賢|655B25105|2028-05-10|",
+    "蘇建興|李建宏|655B25117|2028-05-10|",
+    "蘇建興|李文豪|655B25129|2028-05-10|",
+    "蘇建興|林俊宏|655B25102|2028-05-10|",
+    "蘇建興|林建志|655B25114|2028-05-10|",
+    "蘇建興|林志明|655B25126|2028-05-10|",
+    "蘇建興|王俊傑|655B25106|2028-05-10|",
+    "蘇建興|王建華|655B25118|2028-05-10|",
+    "蘇建興|王文傑|655B25130|2028-05-10|",
+    "蘇建興|翁浚閔|345kV-435|2028-05-10|",
+    "蘇建興|蔡俊賢|655B25110|2028-05-10|",
+    "蘇建興|蔡建宏|655B25122|2028-05-10|",
+    "蘇建興|許俊宏|655B25111|2028-05-10|",
+    "蘇建興|許建志|655B25123|2028-05-10|",
+    "蘇建興|謝俊傑|655B25109|2028-05-10|",
+    "蘇建興|謝建華|655B25121|2028-05-10|",
+    "蘇建興|鄭俊賢|655B25108|2028-05-10|",
+    "蘇建興|鄭建宏|655B25120|2028-05-10|",
+    "蘇建興|陳俊宏|655B25101|2028-05-10|",
+    "蘇建興|陳建志|655B25113|2028-05-10|",
+    "蘇建興|陳志明|655B25125|2028-05-10|",
+    "蘇建興|黃俊傑|655B25103|2028-05-10|",
+    "蘇建興|黃建華|655B25115|2028-05-10|",
+    "蘇建興|黃文傑|655B25127|2028-05-10|",
+    "蘇建興-佳生砂石|吳俊賢|655B27808|2029-02-25|",
+    "蘇建興-佳生砂石|張建華|655B27807|2029-02-25|",
+    "蘇建興-佳生砂石|李文傑|655B27809|2029-02-25|",
+    "蘇建興-佳生砂石|林志明|655B27806|2029-02-25|",
+    "蘇建興-佳生砂石|王建文|655B27810|2029-02-25|",
+    "蘇建興-佳生砂石|陳建宏|655B27805|2029-02-25|",
+    "蘇建興-佳生砂石|黃俊傑|655B27811|2029-02-25|",
+    "蘇建興-台探|吳俊宏|655B25780|2028-07-17|",
+    "蘇建興-台探|吳建志|655B25792|2028-07-17|",
+    "蘇建興-台探|周俊傑|655B25785|2028-07-17|",
+    "蘇建興-台探|周建華|655B25797|2028-07-17|",
+    "蘇建興-台探|張俊傑|655B25777|2028-07-17|",
+    "蘇建興-台探|張建華|655B25789|2028-07-17|",
+    "蘇建興-台探|張文傑|655B25801|2028-07-17|",
+    "蘇建興-台探|徐俊宏|655B25786|2028-07-17|",
+    "蘇建興-台探|徐建志|655B25798|2028-07-17|",
+    "蘇建興-台探|李俊賢|655B25778|2028-07-17|",
+    "蘇建興-台探|李建宏|655B25790|2028-07-17|",
+    "蘇建興-台探|李文豪|655B25802|2028-07-17|",
+    "蘇建興-台探|林俊宏|655B25775|2028-07-17|",
+    "蘇建興-台探|林建志|655B25787|2028-07-17|",
+    "蘇建興-台探|林志明|655B25799|2028-07-17|",
+    "蘇建興-台探|王俊傑|655B25779|2028-07-17|",
+    "蘇建興-台探|王建華|655B25791|2028-07-17|",
+    "蘇建興-台探|王文傑|655B25803|2028-07-17|",
+    "蘇建興-台探|蔡俊賢|655B25783|2028-07-17|",
+    "蘇建興-台探|蔡建宏|655B25795|2028-07-17|",
+    "蘇建興-台探|許俊宏|655B25784|2028-07-17|",
+    "蘇建興-台探|許建志|655B25796|2028-07-17|",
+    "蘇建興-台探|謝俊傑|655B25782|2028-07-17|",
+    "蘇建興-台探|謝建華|655B25794|2028-07-17|",
+    "蘇建興-台探|鄭俊賢|655B25781|2028-07-17|",
+    "蘇建興-台探|鄭建宏|655B25793|2028-07-17|",
+    "蘇建興-台探|陳俊宏|655B25774|2028-07-17|",
+    "蘇建興-台探|陳建志|655B25786|2028-07-17|",
+    "蘇建興-台探|陳志明|655B25798|2028-07-17|",
+    "蘇建興-台探|黃俊傑|655B25776|2028-07-17|",
+    "蘇建興-台探|黃建華|655B25788|2028-07-17|",
+    "蘇建興-台探|黃文傑|655B25800|2028-07-17|",
+    "蘇建興-吊車司機|林志偉|655B28410|2029-05-05|",
+    "蘇建興-銢欣|吳俊賢|655B27226|2028-12-23|",
+    "蘇建興-銢欣|張建華|655B27225|2028-12-23|",
+    "蘇建興-銢欣|李文傑|655B27227|2028-12-23|",
+    "蘇建興-銢欣|林志明|655B27224|2028-12-23|",
+    "蘇建興-銢欣|王建文|655B27228|2028-12-23|",
+    "蘇建興-銢欣|蔡文雄|655B27231|2028-12-23|",
+    "蘇建興-銢欣|謝明德|655B27230|2028-12-23|",
+    "蘇建興-銢欣|鄭國華|655B27229|2028-12-23|",
+    "蘇建興-銢欣|陳建宏|655B27223|2028-12-23|",
+    "豐達保全|吳俊宏|655B26398|2028-09-24|",
+    "豐達保全|周俊傑|655B26403|2028-09-24|",
+    "豐達保全|張俊傑|655B26395|2028-09-24|",
+    "豐達保全|張建華|655B26407|2028-09-24|",
+    "豐達保全|徐俊宏|655B26404|2028-09-24|",
+    "豐達保全|李俊賢|655B26396|2028-09-24|",
+    "豐達保全|李建宏|655B26408|2028-09-24|",
+    "豐達保全|林俊宏|655B26393|2028-09-24|",
+    "豐達保全|林建志|655B26405|2028-09-24|",
+    "豐達保全|王俊傑|655B26397|2028-09-24|",
+    "豐達保全|王建華|655B26409|2028-09-24|",
+    "豐達保全|蔡俊賢|655B26401|2028-09-24|",
+    "豐達保全|蔡建宏|655B26413|2028-09-24|",
+    "豐達保全|許俊宏|655B26402|2028-09-24|",
+    "豐達保全|許建志|655B26414|2028-09-24|",
+    "豐達保全|謝俊傑|655B26400|2028-09-24|",
+    "豐達保全|謝建華|655B26412|2028-09-24|",
+    "豐達保全|鄭俊賢|655B26399|2028-09-24|",
+    "豐達保全|鄭建宏|655B26411|2028-09-24|",
+    "豐達保全|陳俊宏|655B26392|2028-09-24|",
+    "豐達保全|黃俊傑|655B26394|2028-09-24|",
+    "豐達保全|黃建華|655B26406|2028-09-24|",
+    "詠翔|吳俊賢|655B27815|2029-02-25|",
+    "詠翔|張建華|655B27814|2029-02-25|",
+    "詠翔|李文傑|655B27816|2029-02-25|",
+    "詠翔|林志明|655B27813|2029-02-25|",
+    "詠翔|陳建宏|655B27812|2029-02-25|",
+    "詠翔|黃俊傑|655B27817|2029-02-25|",
+    "采辰|吳俊宏|655B26421|2028-09-24|",
+    "采辰|周俊傑|655B26426|2028-09-24|",
+    "采辰|張俊傑|655B26418|2028-09-24|",
+    "采辰|張建華|655B26430|2028-09-24|",
+    "采辰|徐俊宏|655B26427|2028-09-24|",
+    "采辰|李俊賢|655B26419|2028-09-24|",
+    "采辰|李建宏|655B26431|2028-09-24|",
+    "采辰|林俊宏|655B26416|2028-09-24|",
+    "采辰|林國豐|臨時證||",
+    "采辰|林建志|655B26428|2028-09-24|",
+    "采辰|王俊傑|655B26420|2028-09-24|",
+    "采辰|王建華|655B26432|2028-09-24|",
+    "采辰|蔡俊賢|655B26424|2028-09-24|",
+    "采辰|蔡建宏|655B26435|2028-09-24|",
+    "采辰|許俊宏|655B26425|2028-09-24|",
+    "采辰|謝俊傑|655B26423|2028-09-24|",
+    "采辰|謝建華|655B26434|2028-09-24|",
+    "采辰|鄭俊賢|655B26422|2028-09-24|",
+    "采辰|鄭建宏|655B26433|2028-09-24|",
+    "采辰|陳俊宏|655B26415|2028-09-24|",
+    "采辰|黃俊傑|655B26417|2028-09-24|",
+    "金石谷|吳俊宏|655B25810|2028-07-17|",
+    "金石谷|吳建志|655B25822|2028-07-17|",
+    "金石谷|周俊傑|655B25815|2028-07-17|",
+    "金石谷|周建華|655B25827|2028-07-17|",
+    "金石谷|張俊傑|655B25807|2028-07-17|",
+    "金石谷|張建華|655B25819|2028-07-17|",
+    "金石谷|徐俊宏|655B25816|2028-07-17|",
+    "金石谷|徐建志|655B25828|2028-07-17|",
+    "金石谷|李俊賢|655B25808|2028-07-17|",
+    "金石谷|李建宏|655B25820|2028-07-17|",
+    "金石谷|林俊宏|655B25805|2028-07-17|",
+    "金石谷|林建志|655B25817|2028-07-17|",
+    "金石谷|林志明|655B25829|2028-07-17|",
+    "金石谷|王俊傑|655B25809|2028-07-17|",
+    "金石谷|王建華|655B25821|2028-07-17|",
+    "金石谷|蔡俊賢|655B25813|2028-07-17|",
+    "金石谷|蔡建宏|655B25825|2028-07-17|",
+    "金石谷|許俊宏|655B25814|2028-07-17|",
+    "金石谷|許建志|655B25826|2028-07-17|",
+    "金石谷|謝俊傑|655B25812|2028-07-17|",
+    "金石谷|謝建華|655B25824|2028-07-17|",
+    "金石谷|鄭俊賢|655B25811|2028-07-17|",
+    "金石谷|鄭建宏|655B25823|2028-07-17|",
+    "金石谷|陳俊宏|655B25804|2028-07-17|",
+    "金石谷|黃俊傑|655B25806|2028-07-17|",
+    "金石谷|黃建華|655B25818|2028-07-17|",
+    "金瑲|吳俊賢|655B26939|2028-11-20|",
+    "金瑲|張建華|655B26938|2028-11-20|",
+    "金瑲|李文傑|655B26940|2028-11-20|",
+    "金瑲|林志明|655B26937|2028-11-20|",
+    "金瑲|王建文|655B26941|2028-11-20|",
+    "金瑲|蔡文雄|655B26944|2028-11-20|",
+    "金瑲|許志強|655B26945|2028-11-20|",
+    "金瑲|謝明德|655B26943|2028-11-20|",
+    "金瑲|鄭國華|655B26942|2028-11-20|",
+    "金瑲|陳建宏|655B26936|2028-11-20|",
+    "金瑲|黃俊傑|655B26946|2028-11-20|",
+    "金瑲|黃建華|655B26947|2028-11-20|",
+    "長裕|吳俊宏|655B26442|2028-09-24|",
+    "長裕|周俊傑|655B26447|2028-09-24|",
+    "長裕|張俊傑|655B26439|2028-09-24|",
+    "長裕|張建華|655B26451|2028-09-24|",
+    "長裕|徐俊宏|655B26448|2028-09-24|",
+    "長裕|李俊賢|655B26440|2028-09-24|",
+    "長裕|李建宏|655B26452|2028-09-24|",
+    "長裕|林俊宏|655B26437|2028-09-24|",
+    "長裕|林建志|655B26449|2028-09-24|",
+    "長裕|王俊傑|655B26441|2028-09-24|",
+    "長裕|王建華|655B26453|2028-09-24|",
+    "長裕|蔡俊賢|655B26445|2028-09-24|",
+    "長裕|許俊宏|655B26446|2028-09-24|",
+    "長裕|謝俊傑|655B26444|2028-09-24|",
+    "長裕|謝建華|655B26455|2028-09-24|",
+    "長裕|鄭俊賢|655B26443|2028-09-24|",
+    "長裕|鄭建宏|655B26454|2028-09-24|",
+    "長裕|陳俊宏|655B26436|2028-09-24|",
+    "長裕|黃俊傑|655B26438|2028-09-24|",
+    "長裕|黃建華|655B26450|2028-09-24|",
+    "長裕-積利|李家銘|臨時證-打樁||",
+    "長裕.噴漿|全凱祥|臨時證-噴凝土||",
+    "長裕.噴漿|呂曉君|臨時證-噴凝土||",
+    "長裕.噴漿|李冠廷|臨時證-噴凝土||",
+    "長裕.噴漿|田子芸|臨時證-噴凝土||",
+    "長裕.噴漿|田子騫|臨時證-噴凝土||",
+    "長裕.噴漿|田志明|臨時證-噴凝土||",
+    "長裕.噴漿|石聖名|臨時證-噴凝土||",
+    "長裕.噴漿|葉雅媗|臨時證-噴凝土||",
+    "黎明-TEM+透地|吳俊賢|655B27821|2029-02-25|",
+    "黎明-TEM+透地|張建華|655B27820|2029-02-25|",
+    "黎明-TEM+透地|李文傑|655B27822|2029-02-25|",
+    "黎明-TEM+透地|林志明|655B27819|2029-02-25|",
+    "黎明-TEM+透地|王建文|655B27823|2029-02-25|",
+    "黎明-TEM+透地|陳建宏|655B27818|2029-02-25|",
+    "黎明-TEM+透地|黃俊傑|655B27824|2029-02-25|",
+    "黎明-透地|吳俊宏|655B26462|2028-09-24|",
+    "黎明-透地|周俊傑|655B26467|2028-09-24|",
+    "黎明-透地|張俊傑|655B26459|2028-09-24|",
+    "黎明-透地|張建華|655B26471|2028-09-24|",
+    "黎明-透地|徐俊宏|655B26468|2028-09-24|",
+    "黎明-透地|李俊賢|655B26460|2028-09-24|",
+    "黎明-透地|李建宏|655B26472|2028-09-24|",
+    "黎明-透地|林俊宏|655B26457|2028-09-24|",
+    "黎明-透地|林建志|655B26469|2028-09-24|",
+    "黎明-透地|王俊傑|655B26461|2028-09-24|",
+    "黎明-透地|王建華|655B26473|2028-09-24|",
+    "黎明-透地|蔡俊賢|655B26465|2028-09-24|",
+    "黎明-透地|蔡建宏|655B26477|2028-09-24|",
+    "黎明-透地|許俊宏|655B26466|2028-09-24|",
+    "黎明-透地|謝俊傑|655B26464|2028-09-24|",
+    "黎明-透地|謝建華|655B26476|2028-09-24|",
+    "黎明-透地|鄭俊賢|655B26463|2028-09-24|",
+    "黎明-透地|鄭建宏|655B26475|2028-09-24|",
+    "黎明-透地|陳俊宏|655B26456|2028-09-24|",
+    "黎明-透地|陳建志|655B26468|2028-09-24|",
+    "黎明-透地|黃俊傑|655B26458|2028-09-24|",
+    "黎明-透地|黃建華|655B26470|2028-09-24|"
+  ];
+
+  const STORAGE_KEYS = {
+    AUTH_MODE: 'ehv345_auth_mode',
+    GAS_URL: 'ehv345_gas_url',
+    TOKEN: 'ehv345_token',
+    USER: 'ehv345_user',
+    SAVED_ID: 'ehv345_saved_id',
+    SAVED_PW: 'ehv345_saved_pw',
+    LANG: 'ehv345_lang'
+  };
+
+  let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'zh';
+  let currentUser = null;
+  let machinesData = [];
+  let inspectionsData = [];
+  let workersData = [];
+  let overtimesData = [];
+  let selectedOtCompany = 'ALL';
+  let selectedOtWorkersMap = {}; // key: company+'::'+workId+'::'+name, value: { company, name, workId, expiry, certs: [] }
+  let tempOtWorkers = [];
+  let targetMachineFromQR = '';
+  let currentPhotoBase64 = '';
+
+  const I18N = {
+    zh: {
+      title: '345kV 機械設備與安衛加班管制系統',
+      subtitle: '潛盾洞道第一工區 · 請以工作證號登入',
+      authModeLabel: '驗證模式',
+      workIdLabel: '工作證號',
+      passLabel: '密碼',
+      rememberMe: '記住帳號密碼',
+      btnLogin: '登入系統',
+      btnShare: '🔗 複製全工區總入口連結',
+      logout: '登出',
+      stOk: '正常運作',
+      stWarn: '待檢／將到期',
+      stStop: '停用管制',
+      tabMachines: '機具清冊',
+      tabInspect: '每日檢點',
+      tabRegister: '進場登錄',
+      tabUsers: '帳號管理',
+      selectMachine: '選擇今日作業機具',
+      checkItemsLabel: '作業前安全檢點項目（中／泰對照）',
+      inspectResult: '檢點判定結果',
+      inspectRemark: '檢點備註／異常說明',
+      btnSubmitInspect: '送出今日檢點並同步雲端'
+    },
+    th: {
+      title: 'ระบบป้ายเครื่องจักรและความปลอดภัย 345kV',
+      subtitle: 'อุโมงค์ส่งไฟฟ้าช่วงที่ 1 · เข้าสู่ระบบด้วยรหัสพนักงาน',
+      authModeLabel: 'โหมดการเชื่อมต่อ',
+      workIdLabel: 'รหัสประจำตัวพนักงาน',
+      passLabel: 'รหัสผ่าน',
+      rememberMe: 'จดจำรหัสผ่าน',
+      btnLogin: 'เข้าสู่ระบบ',
+      btnShare: '🔗 คัดลอกลิงก์หลักของโครงการ',
+      logout: 'ออกจากระบบ',
+      stOk: 'ปกติ',
+      stWarn: 'รอตรวจ/ใกล้หมดอายุ',
+      stStop: 'ระงับการใช้งาน',
+      tabMachines: 'บัญชีเครื่องจักร',
+      tabInspect: 'ตรวจเช็คประจำวัน',
+      tabRegister: 'ลงทะเบียนเข้าหน้างาน',
+      tabUsers: 'จัดการบัญชี',
+      selectMachine: 'เลือกเครื่องจักรที่ปฏิบัติงานวันนี้',
+      checkItemsLabel: 'รายการตรวจเช็คความปลอดภัยก่อนเริ่มงาน',
+      inspectResult: 'ผลการตรวจเช็ค',
+      inspectRemark: 'หมายเหตุ / อาการผิดปกติ',
+      btnSubmitInspect: 'ส่งผลตรวจเช็คขึ้นระบบคลาวด์'
+    }
+  };
+
+  function isAdmin() { return currentUser && currentUser.role === 'admin'; }
+  function isSafetyOrAdmin() { return currentUser && (currentUser.role === 'admin' || currentUser.role === 'safety'); }
+  function isOperator() { return currentUser && currentUser.role === 'operator'; }
+
+  function applyI18n() {
+    const dict = I18N[currentLang] || I18N.zh;
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'zh' ? 'th' : 'zh';
+    localStorage.setItem(STORAGE_KEYS.LANG, currentLang);
+    applyI18n();
+  }
+
+  function getAuthMode() { return localStorage.getItem(STORAGE_KEYS.AUTH_MODE) || 'gas'; }
+
+  function getGasUrl() {
+    const saved = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+    return (saved && saved.trim()) ? saved.trim() : DEFAULT_GAS_URL;
+  }
+
+  function onModeChange() {
+    const mode = document.getElementById('authModeSelect').value;
+    document.getElementById('gasUrlBox').style.display = mode === 'gas' ? 'block' : 'none';
+  }
+
+  function resetConnection() {
+    localStorage.setItem(STORAGE_KEYS.AUTH_MODE, 'gas');
+    localStorage.setItem(STORAGE_KEYS.GAS_URL, DEFAULT_GAS_URL);
+    document.getElementById('authModeSelect').value = 'gas';
+    document.getElementById('gasUrlInput').value = DEFAULT_GAS_URL;
+    onModeChange();
+    showLoginMsg('已重設為預設雲端連線網址', false);
+  }
+
+  function showLoginMsg(text, isErr) {
+    if (isErr === undefined) isErr = true;
+    const box = document.getElementById('loginMsg');
+    box.textContent = text;
+    box.className = 'alert ' + (isErr ? 'alert-err' : 'alert-ok');
+    box.classList.remove('hidden');
+  }
+
+  function showAppMsg(text, isErr) {
+    if (isErr === undefined) isErr = false;
+    const box = document.getElementById('appMsg');
+    box.textContent = text;
+    box.className = 'alert ' + (isErr ? 'alert-err' : 'alert-ok');
+    box.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(function() { box.classList.add('hidden'); }, 6000);
+  }
+
+  async function callGasApi(payload) {
+    const url = getGasUrl();
+    if (!url) throw new Error('請填入 Google Apps Script 網址');
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  function formatCleanDate(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (/^\d{4}[-/]\d{2}[-/]\d{2}/.test(s)) {
+      return s.slice(0, 10).replace(/\//g, '-');
+    }
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+    return s;
+  }
+
+  // 解析內建 582 筆工作證名冊
+  function parseSeedWorkers() {
+    return SEED_WORKERS_CSV.map(function(line) {
+      const parts = line.split('|');
+      return {
+        company: parts[0] || '',
+        name: parts[1] || '',
+        workId: parts[2] || '',
+        expiry: parts[3] || '',
+        cardType: (parts[2] && parts[2].indexOf('臨時') !== -1) ? '臨時證' : '有效',
+        status: 'ACTIVE',
+        defaultCerts: parts[4] || ''
+      };
+    });
+  }
+
+  async function seedDefaultWorkersToCloud() {
+    if (!isSafetyOrAdmin()) return;
+    const btn = document.getElementById('btnSeedDefaultWorkers');
+    btn.disabled = true;
+    btn.textContent = '⏳ 正在寫入 582 筆工作證資料至 Google 試算表...';
+
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const parsed = parseSeedWorkers();
+      const res = await callGasApi({
+        action: 'bulkImportWorkers',
+        token: token,
+        workers: parsed,
+        replaceAll: true
+      });
+      if (!res.ok) {
+        showAppMsg(res.error || '匯入失敗', true);
+      } else {
+        showAppMsg('✅ 已成功將 ' + res.count + ' 筆在場工作證名冊寫入 Google 試算表！', false);
+        await syncCloudData(false);
+      }
+    } catch (err) {
+      showAppMsg('匯入失敗：' + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📥 一鍵載入並同步 582 筆工作證名冊至雲端';
+    }
+  }
+
+  // ==========================================
+  // 夜間／假日加班管制核心邏輯
+  // ==========================================
+  function initOvertimeUI() {
+    const today = new Date().toISOString().slice(0, 10);
+    const dateInput = document.getElementById('otDate');
+    if (!dateInput.value) dateInput.value = today;
+
+    // 判斷是否需顯示「一鍵載入 582 筆名冊」橫幅
+    const seedBanner = document.getElementById('otSeedBanner');
+    if (isSafetyOrAdmin() && workersData.length === 0) {
+      seedBanner.classList.remove('hidden');
+    } else {
+      seedBanner.classList.add('hidden');
+    }
+
+    // 若雲端尚未匯入，先用內建 582 筆提供離線/即時操作不中斷
+    const effectiveWorkers = workersData.length > 0 ? workersData : parseSeedWorkers();
+
+    // 填充 JV 輪值人員下拉選單（BES 與 奧村 在職人員）
+    const jvWorkers = effectiveWorkers.filter(function(w) {
+      return (w.company === 'BES' || w.company === '奧村') && w.status !== 'COMPLETED';
+    });
+
+    const fillJvSelect = function(selectId, placeholder) {
+      const sel = document.getElementById(selectId);
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="">' + placeholder + '</option>';
+      jvWorkers.forEach(function(w) {
+        const label = '【' + w.company + '】' + w.name + '（' + w.workId + '）';
+        const opt = document.createElement('option');
+        opt.value = label;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      });
+      if (prevVal) sel.value = prevVal;
+    };
+
+    fillJvSelect('otDirector', '-- 選擇值班工地主任 --');
+    fillJvSelect('otSafetyOfficer', '-- 選擇值班職安人員 --');
+    fillJvSelect('otCctvOfficer', '-- 選擇 CCTV 監控人員 --');
+    fillJvSelect('otSiteEngineer', '-- 選擇現場工程師（選填） --');
+
+    // 建立施工工項歷史紀錄自動完成清單 (<datalist>)
+    const histList = document.getElementById('otWorkItemHistory');
+    histList.innerHTML = '';
+    const seenItems = {};
+    overtimesData.forEach(function(o) {
+      if (o.workItem && !seenItems[o.workItem]) {
+        seenItems[o.workItem] = true;
+        const opt = document.createElement('option');
+        opt.value = o.workItem;
+        histList.appendChild(opt);
+      }
+    });
+
+    // 統計最近 7 天常出現的廠商，將常用廠商排在前面
+    const recentCompScore = {};
+    overtimesData.slice(0, 15).forEach(function(o, idx) {
+      (o.attendees || []).forEach(function(a) {
+        if (a.company) {
+          recentCompScore[a.company] = (recentCompScore[a.company] || 0) + (20 - idx);
+        }
+      });
+    });
+
+    // 整理在場廠商清單（排除已完工 COMPLETED）
+    const activeCompSet = {};
+    const allCompStatusMap = {};
+    effectiveWorkers.forEach(function(w) {
+      allCompStatusMap[w.company] = w.status || 'ACTIVE';
+      if (w.status !== 'COMPLETED') {
+        activeCompSet[w.company] = (activeCompSet[w.company] || 0) + 1;
+      }
+    });
+
+    const sortedCompanies = Object.keys(activeCompSet).sort(function(a, b) {
+      const scoreDiff = (recentCompScore[b] || 0) - (recentCompScore[a] || 0);
+      if (scoreDiff !== 0) return scoreDiff;
+      return a.localeCompare(b, 'zh-Hant');
+    });
+
+    // 渲染廠商快速篩選膠囊
+    const chipsBox = document.getElementById('otCompanyChips');
+    chipsBox.innerHTML = '';
+    const addChip = function(compKey, label) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'comp-chip' + (selectedOtCompany === compKey ? ' active' : '');
+      btn.textContent = label;
+      btn.addEventListener('click', function() {
+        selectedOtCompany = compKey;
+        initOvertimeUI();
+      });
+      chipsBox.appendChild(btn);
+    };
+    addChip('ALL', '全部在場廠商 (' + sortedCompanies.length + ')');
+    sortedCompanies.forEach(function(c) {
+      addChip(c, '【' + c + '】(' + activeCompSet[c] + ')');
+    });
+
+    // 渲染廠商完工狀態管理區塊（僅 admin / safety 可見）
+    const compManageBox = document.getElementById('otCompanyManageBox');
+    if (isSafetyOrAdmin()) {
+      compManageBox.classList.remove('hidden');
+      const statusList = document.getElementById('otCompanyStatusList');
+      statusList.innerHTML = '';
+      Object.keys(allCompStatusMap).sort().forEach(function(c) {
+        const isDone = allCompStatusMap[c] === 'COMPLETED';
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #e5e7eb; font-size:13px;';
+        row.innerHTML = '<span><strong>【' + c + '】</strong> ' + (isDone ? '<span style="color:#9ca3af;">(已完工隱藏)</span>' : '<span style="color:#0f5132;">(施工中)</span>') + '</span>';
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = isDone ? 'btn-sm btn-sm-ok' : 'btn-sm btn-sm-warn';
+        toggleBtn.textContent = isDone ? '復工顯示' : '📦 標記完工隱藏';
+        toggleBtn.addEventListener('click', function() {
+          toggleCompanyStatus(c, isDone ? 'ACTIVE' : 'COMPLETED');
+        });
+        row.appendChild(toggleBtn);
+        statusList.appendChild(row);
+      });
+    } else {
+      compManageBox.classList.add('hidden');
+    }
+
+    renderOvertimePickList(effectiveWorkers, recentCompScore);
+    updateOvertimeCounters();
+    renderOvertimesHistory();
+  }
+
+  function renderOvertimePickList(effectiveWorkers, recentCompScore) {
+    const keyword = (document.getElementById('otWorkerSearch').value || '').trim().toUpperCase();
+    const listBox = document.getElementById('otWorkersPickList');
+    listBox.innerHTML = '';
+
+    // 過濾出在場人員，並依「已勾選優先 > 最近加班廠商優先 > 廠商名稱」排序
+    const filtered = effectiveWorkers.filter(function(w) {
+      if (w.status === 'COMPLETED') return false;
+      if (selectedOtCompany !== 'ALL' && w.company !== selectedOtCompany) return false;
+      if (keyword) {
+        const combo = (w.company + ' ' + w.name + ' ' + w.workId).toUpperCase();
+        if (combo.indexOf(keyword) === -1) return false;
+      }
+      return true;
+    }).sort(function(a, b) {
+      const kA = a.company + '::' + a.workId + '::' + a.name;
+      const kB = b.company + '::' + b.workId + '::' + b.name;
+      const selDiff = (selectedOtWorkersMap[kB] ? 1 : 0) - (selectedOtWorkersMap[kA] ? 1 : 0);
+      if (selDiff !== 0) return selDiff;
+      const scoreDiff = (recentCompScore[b.company] || 0) - (recentCompScore[a.company] || 0);
+      if (scoreDiff !== 0) return scoreDiff;
+      return a.company.localeCompare(b.company, 'zh-Hant');
+    });
+
+    if (!filtered.length) {
+      listBox.innerHTML = '<div class="small-muted">找不到符合條件的人員（若是新進臨時人員，可點上方「＋ 新進／臨時人員補登」）。</div>';
+      return;
+    }
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    // 一次最多渲染 80 筆保持手機極致流暢，提示可善用搜尋或廠商膠囊
+    filtered.slice(0, 80).forEach(function(w) {
+      const key = w.company + '::' + w.workId + '::' + w.name;
+      const picked = selectedOtWorkersMap[key];
+      const isExpired = w.expiry && w.expiry < todayStr;
+      const isTemp = w.cardType === '臨時證' || w.workId.indexOf('臨時') !== -1;
+
+      const card = document.createElement('div');
+      card.className = 'worker-pick-card' + (picked ? ' selected' : '');
+
+      const topRow = document.createElement('label');
+      topRow.className = 'worker-pick-top';
+      topRow.style.marginBottom = '0';
+
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = !!picked;
+      chk.addEventListener('change', function() {
+        if (chk.checked) {
+          const defaultList = w.defaultCerts ? w.defaultCerts.split(/[,、]/).map(function(s) { return s.trim(); }).filter(Boolean) : [];
+          selectedOtWorkersMap[key] = {
+            company: w.company,
+            name: w.name,
+            workId: w.workId,
+            expiry: w.expiry || '臨時證',
+            certs: defaultList
+          };
+        } else {
+          delete selectedOtWorkersMap[key];
+        }
+        initOvertimeUI();
+      });
+
+      const infoDiv = document.createElement('div');
+      infoDiv.style.flex = '1';
+      let badgeHtml = '';
+      if (isTemp) badgeHtml += '<span class="tag tag-warn" style="font-size:10px; margin-left:4px;">臨時證</span>';
+      if (isExpired) badgeHtml += '<span class="tag tag-stop" style="font-size:10px; margin-left:4px;">效期已過(' + w.expiry + ')</span>';
+
+      infoDiv.innerHTML =
+        '<div style="font-size:15px; font-weight:800; color:#111827;">【' + w.company + '】' + w.name + '（' + w.workId + '）' + badgeHtml + '</div>' +
+        '<div class="small-muted">工作證效期：' + (w.expiry || '臨時證（無押日期）') + '</div>';
+
+      topRow.appendChild(chk);
+      topRow.appendChild(infoDiv);
+      card.appendChild(topRow);
+
+      // 若已勾選此人，展開 345kV 工程專屬證照多選膠囊按鈕
+      if (picked) {
+        const pillsWrap = document.createElement('div');
+        pillsWrap.className = 'cert-pills-wrap';
+        CERT_OPTIONS.forEach(function(certName) {
+          const pill = document.createElement('span');
+          const hasCert = picked.certs.indexOf(certName) !== -1;
+          pill.className = 'cert-pill' + (hasCert ? ' active' : '');
+          pill.textContent = (hasCert ? '✓ ' : '+ ') + certName;
+          pill.addEventListener('click', function() {
+            const idx = picked.certs.indexOf(certName);
+            if (idx === -1) picked.certs.push(certName);
+            else picked.certs.splice(idx, 1);
+            initOvertimeUI();
+          });
+          pillsWrap.appendChild(pill);
+        });
+        card.appendChild(pillsWrap);
+      }
+
+      listBox.appendChild(card);
+    });
+
+    if (filtered.length > 80) {
+      const moreTip = document.createElement('div');
+      moreTip.className = 'small-muted';
+      moreTip.style.textAlign = 'center';
+      moreTip.style.padding = '8px';
+      moreTip.textContent = '目前尚有 ' + (filtered.length - 80) + ' 筆名單，請點上方「廠商名稱」或輸入姓名/證號快速篩選';
+      listBox.appendChild(moreTip);
+    }
+  }
+
+  function addTempOtWorker() {
+    const comp = document.getElementById('tempWorkerComp').value.trim();
+    const name = document.getElementById('tempWorkerName').value.trim();
+    const wid = document.getElementById('tempWorkerId').value.trim() || '臨時人員';
+    const cert = document.getElementById('tempWorkerCert').value.trim();
+
+    if (!comp || !name) {
+      showAppMsg('請輸入臨時人員的「廠商名稱」與「中文姓名」', true);
+      return;
+    }
+    tempOtWorkers.push({
+      company: comp,
+      name: name,
+      workId: wid,
+      expiry: '臨時補登',
+      certs: cert ? [cert] : []
+    });
+    document.getElementById('tempWorkerName').value = '';
+    document.getElementById('tempWorkerId').value = '';
+    document.getElementById('tempWorkerCert').value = '';
+    renderTempWorkersList();
+    updateOvertimeCounters();
+  }
+
+  function renderTempWorkersList() {
+    const wrap = document.getElementById('otTempListWrap');
+    wrap.innerHTML = '';
+    tempOtWorkers.forEach(function(tw, idx) {
+      const div = document.createElement('div');
+      div.className = 'worker-pick-card selected';
+      div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:8px 10px;';
+      div.innerHTML = '<div><strong>【' + tw.company + '】' + tw.name + '（' + tw.workId + '）</strong> <span class="tag tag-warn">臨時補登</span>' +
+        (tw.certs.length ? '<div class="small-muted">職務/證照：' + tw.certs.join('、') + '</div>' : '') + '</div>';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-sm btn-sm-danger';
+      delBtn.textContent = '移除';
+      delBtn.addEventListener('click', function() {
+        tempOtWorkers.splice(idx, 1);
+        renderTempWorkersList();
+        updateOvertimeCounters();
+      });
+      div.appendChild(delBtn);
+      wrap.appendChild(div);
+    });
+  }
+
+  function updateOvertimeCounters() {
+    const regularCount = Object.keys(selectedOtWorkersMap).length;
+    const tempCount = tempOtWorkers.length;
+    document.getElementById('otTotalCount').textContent = regularCount + tempCount;
+    document.getElementById('otTempCount').textContent = tempCount;
+  }
+
+  function copyLastOvertimeBatch() {
+    if (!overtimesData || !overtimesData.length) {
+      showAppMsg('目前尚無歷史加班紀錄可帶入', true);
+      return;
+    }
+    const last = overtimesData[0];
+    if (last.otType) document.getElementById('otType').value = last.otType;
+    if (last.location) document.getElementById('otLocation').value = last.location;
+    if (last.workItem) document.getElementById('otWorkItem').value = last.workItem;
+    if (last.startTime) document.getElementById('otStartTime').value = last.startTime;
+    if (last.endTime) document.getElementById('otEndTime').value = last.endTime;
+    if (last.director) document.getElementById('otDirector').value = last.director;
+    if (last.safetyOfficer) document.getElementById('otSafetyOfficer').value = last.safetyOfficer;
+    if (last.cctvOfficer) document.getElementById('otCctvOfficer').value = last.cctvOfficer;
+    if (last.siteEngineer) document.getElementById('otSiteEngineer').value = last.siteEngineer;
+
+    selectedOtWorkersMap = {};
+    tempOtWorkers = [];
+    (last.attendees || []).forEach(function(a) {
+      if (a.expiry === '臨時補登') {
+        tempOtWorkers.push(a);
+      } else {
+        const key = a.company + '::' + a.workId + '::' + a.name;
+        selectedOtWorkersMap[key] = {
+          company: a.company,
+          name: a.name,
+          workId: a.workId,
+          expiry: a.expiry || '',
+          certs: a.certs ? a.certs.slice() : []
+        };
+      }
+    });
+
+    renderTempWorkersList();
+    initOvertimeUI();
+    showAppMsg('✅ 已帶入最近一次（' + last.workDate + '）加班班底共 ' + (last.attendees || []).length + ' 人，請核對後送出！', false);
+  }
+
+  function clearOvertimeSelection() {
+    selectedOtWorkersMap = {};
+    tempOtWorkers = [];
+    renderTempWorkersList();
+    initOvertimeUI();
+  }
+
+  async function toggleCompanyStatus(company, status) {
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({
+        action: 'setCompanyWorkersStatus',
+        token: token,
+        company: company,
+        status: status
+      });
+      if (!res.ok) showAppMsg(res.error || '更新失敗', true);
+      else {
+        showAppMsg('✅ 已將廠商【' + company + '】設為 ' + (status === 'COMPLETED' ? '已完工隱藏' : '施工中顯示'), false);
+        await syncCloudData(false);
+        initOvertimeUI();
+      }
+    } catch (err) {
+      showAppMsg('操作失敗：' + err.message, true);
+    }
+  }
+
+
+  let activeOtPrintRecord = null;
+
+  function toRocDateParts(isoDateStr) {
+    const parts = (isoDateStr || new Date().toISOString().slice(0, 10)).split('-');
+    const y = parseInt(parts[0], 10) || 2026;
+    const rocY = String(y - 1911);
+    const m = parts[1] || '01';
+    const d = parts[2] || '01';
+    const dt = new Date(y, parseInt(m, 10) - 1, parseInt(d, 10));
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    const wd = weekdays[dt.getDay()] || '一';
+    return { rocY: rocY, m: m, d: d, wd: wd, full: rocY + '年' + m + '月' + d + '日' };
+  }
+
+  function formatTimeParts(timeStr) {
+    const parts = (timeStr || '17:30').split(':');
+    return { hh: parts[0] || '17', mm: parts[1] || '30' };
+  }
+
+  function classifyWorkerTradeAndNationality(a) {
+    const comp = a.company || '';
+    const certs = Array.isArray(a.certs) ? a.certs : [];
+    const isThai = comp.indexOf('移工') !== -1 || comp.indexOf('泰') !== -1 || (a.workId && /^655E/i.test(a.workId));
+    let trade = '施工人員';
+    if (certs.length > 0) {
+      trade = certs.join('、');
+    } else if (isThai) {
+      trade = '泰籍移工';
+    } else if (comp === 'BES' || comp === '中華工程') {
+      trade = '現場工程師';
+    } else if (comp === '奧村' || comp === '日商奧村組') {
+      trade = '現場工程師';
+    }
+    return { trade: trade, isThai: isThai };
+  }
+
+  function normalizeTaipowerCompanyName(comp) {
+    const c = (comp || '').trim();
+    if (c === 'BES' || c === 'BES(移工)') return '中華工程';
+    if (c === '奧村') return '日商奧村組';
+    if (c === '蘇建興') return '蘇建興營造';
+    if (c === '台探' || c === '蘇建興-台探') return '台探工程';
+    if (c === '精隼') return '精隼工程';
+    return c || '-';
+  }
+
+  function buildFullRosterForOfficialForm(data) {
+    const roster = [];
+    const seen = {};
+    const pushPerson = function(rawLabel, defaultComp, defaultTrade) {
+      if (!rawLabel || rawLabel === '未指定' || rawLabel === '-') return;
+      // 格式如：【BES】黃柏維（655G20865）
+      const m = rawLabel.match(/【([^】]+)】([^（(]+)[（(]([^）)]+)[）)]/);
+      if (m) {
+        const comp = normalizeTaipowerCompanyName(m[1]);
+        const name = m[2].trim();
+        const wid = m[3].trim();
+        const k = name + '::' + wid;
+        if (!seen[k]) {
+          seen[k] = true;
+          roster.push({ company: comp, name: name, trade: defaultTrade, workId: wid, isThai: false });
+        }
+      }
+    };
+
+    pushPerson(data.director, '中華工程', '工地主任');
+    pushPerson(data.safetyOfficer, '中華工程', '職安人員');
+    pushPerson(data.siteEngineer, '中華工程', '現場工程師');
+    pushPerson(data.cctvOfficer, '中華工程', 'CCTV監看人員');
+
+    (data.attendees || []).forEach(function(a) {
+      const k = (a.name || '') + '::' + (a.workId || '');
+      if (seen[k]) return;
+      seen[k] = true;
+      const info = classifyWorkerTradeAndNationality(a);
+      roster.push({
+        company: normalizeTaipowerCompanyName(a.company),
+        name: a.name || '-',
+        trade: info.trade,
+        workId: (a.workId && a.workId.indexOf('臨時') !== -1) ? '臨時工作證' : (a.workId || '-'),
+        isThai: info.isThai
+      });
+    });
+    return roster;
+  }
+
+  function buildCurrentOtFormObject() {
+    const attendees = Object.values(selectedOtWorkersMap).concat(tempOtWorkers);
+    return {
+      workDate: document.getElementById('otDate').value || new Date().toISOString().slice(0, 10),
+      docNo: document.getElementById('otDocNo').value.trim(),
+      otType: document.getElementById('otType').value || '夜間加班',
+      location: document.getElementById('otLocation').value.trim() || '西屯區、龍井區、沙鹿區',
+      workItem: document.getElementById('otWorkItem').value.trim() || '（未填寫施工項目）',
+      startTime: document.getElementById('otStartTime').value || '17:30',
+      endTime: document.getElementById('otEndTime').value || '21:00',
+      director: document.getElementById('otDirector').value || '',
+      safetyOfficer: document.getElementById('otSafetyOfficer').value || '',
+      cctvOfficer: document.getElementById('otCctvOfficer').value || '',
+      siteEngineer: document.getElementById('otSiteEngineer').value || '',
+      totalCount: attendees.length,
+      attendees: attendees,
+      reporterName: currentUser ? (currentUser.name + '（' + currentUser.workId + '）') : ''
+    };
+  }
+
+  function openOvertimePrintPreview(record) {
+    const data = record || buildCurrentOtFormObject();
+    if (!data.attendees || !data.attendees.length) {
+      showAppMsg('請先勾選或補登至少 1 位加班人員，再預覽列印申請單', true);
+      return;
+    }
+    activeOtPrintRecord = data;
+
+    document.getElementById('panelOvertime').classList.add('hidden');
+    document.getElementById('panelOtPrint').classList.remove('hidden');
+
+    const roc = toRocDateParts(data.workDate);
+    const st = formatTimeParts(data.startTime || '17:30');
+    const et = formatTimeParts(data.endTime || '21:00');
+    const isHoliday = (data.otType || '').indexOf('假日') !== -1;
+
+    document.getElementById('otfRocDate').textContent = roc.full;
+    document.getElementById('otfDocNo').textContent = data.docNo ? ('   ' + data.docNo + '   ') : '          ';
+    document.getElementById('otfChkHoliday').textContent = isHoliday ? '■' : '□';
+    document.getElementById('otfChkOvertime').textContent = isHoliday ? '□' : '■';
+
+    const timeRangeStr = '自' + roc.full + st.hh + '時' + st.mm + '分至' + roc.full + et.hh + '時' + et.mm + '分（星期' + roc.wd + '）';
+    document.getElementById('otfLineHoliday').textContent = isHoliday
+      ? ('■假日施工時間：' + timeRangeStr)
+      : '□假日施工時間：自　　年　月　日　時　分至　　年　月　日　時　分（星期　）';
+    document.getElementById('otfLineOvertime').textContent = !isHoliday
+      ? ('■加班時間：' + timeRangeStr)
+      : '□加班時間：自　　年　月　日　時　分至　　年　月　日　時　分（星期　）';
+
+    document.getElementById('otfLocation').textContent = data.location || '西屯區、龍井區、沙鹿區';
+    document.getElementById('otfWorkItem').textContent = data.workItem || '-';
+
+    const roster = buildFullRosterForOfficialForm(data);
+    const thaiCnt = roster.filter(function(r) { return r.isThai; }).length;
+    const twCnt = roster.length - thaiCnt;
+    document.getElementById('otfTotalCount').textContent = '共計' + roster.length + '名（台籍:' + twCnt + '人、泰籍:' + thaiCnt + '人）';
+
+    // 雙欄名冊預覽（每頁 38 人，左 19 + 右 19）
+    const tbody = document.getElementById('otfWorkersTbody');
+    tbody.innerHTML = '';
+    const half = Math.ceil(roster.length / 2);
+    for (let i = 0; i < half; i++) {
+      const L = roster[i];
+      const R = roster[i + half];
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td style="text-align:center;">' + (i + 1) + '</td>' +
+        '<td>' + L.company + '</td>' +
+        '<td>' + L.name + '</td>' +
+        '<td>' + L.trade + '</td>' +
+        '<td style="text-align:center;">' + L.workId + '</td>' +
+        '<td style="text-align:center;">' + (R ? (i + half + 1) : '') + '</td>' +
+        '<td>' + (R ? R.company : '') + '</td>' +
+        '<td>' + (R ? R.name : '') + '</td>' +
+        '<td>' + (R ? R.trade : '') + '</td>' +
+        '<td style="text-align:center;">' + (R ? R.workId : '') + '</td>';
+      tbody.appendChild(tr);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 產生純正原生 .docx 檔案（100% 還原台電輸變電工程處《承攬商假日、加班施工申請單》雙欄格式，開啟零轉檔視窗）
+  async function exportOvertimeToWord(record) {
+    const data = record || buildCurrentOtFormObject();
+    if (!data.attendees || !data.attendees.length) {
+      showAppMsg('請先勾選或補登至少 1 位加班人員，再匯出 Word 申請單', true);
+      return;
+    }
+    if (typeof window.docx === 'undefined') {
+      showAppMsg('Word (.docx) 產生元件載入中，請稍候 2 秒再按一次', true);
+      return;
+    }
+
+    try {
+      const D = window.docx;
+      const FONT_NAME = '標楷體';
+      const roc = toRocDateParts(data.workDate);
+      const st = formatTimeParts(data.startTime || '17:30');
+      const et = formatTimeParts(data.endTime || '21:00');
+      const isHoliday = (data.otType || '').indexOf('假日') !== -1;
+
+      const roster = buildFullRosterForOfficialForm(data);
+      const thaiCnt = roster.filter(function(r) { return r.isThai; }).length;
+      const twCnt = roster.length - thaiCnt;
+
+      const run = function(text, opts) {
+        opts = opts || {};
+        return new D.TextRun({
+          text: text,
+          font: FONT_NAME,
+          size: opts.size || 24, // 24 half-points = 12pt，確保第1頁主文完整容納於單頁A4內
+          bold: !!opts.bold,
+          underline: opts.underline ? { type: D.UnderlineType.SINGLE } : undefined
+        });
+      };
+
+      const para = function(children, opts) {
+        opts = opts || {};
+        return new D.Paragraph({
+          alignment: opts.align || D.AlignmentType.LEFT,
+          spacing: { before: opts.before || 0, after: opts.after !== undefined ? opts.after : 20, line: opts.line || 260 },
+          pageBreakBefore: !!opts.pageBreakBefore,
+          children: Array.isArray(children) ? children : [children]
+        });
+      };
+
+      const timeRangeRuns = [
+        run('自'),
+        run(roc.rocY, { underline: true }), run('年'),
+        run(roc.m, { underline: true }), run('月'),
+        run(roc.d, { underline: true }), run('日'),
+        run(st.hh, { underline: true }), run('時'),
+        run(st.mm, { underline: true }), run('分至'),
+        run(roc.rocY, { underline: true }), run('年'),
+        run(roc.m, { underline: true }), run('月'),
+        run(roc.d, { underline: true }), run('日'),
+        run(et.hh, { underline: true }), run('時'),
+        run(et.mm, { underline: true }), run('分（星期'),
+        run(roc.wd, { underline: true }), run('）')
+      ];
+
+      const blankTimeRuns = [
+        run('自'), run('    ', { underline: true }), run('年'),
+        run('   ', { underline: true }), run('月'),
+        run('   ', { underline: true }), run('日'),
+        run('    ', { underline: true }), run('時'),
+        run('    ', { underline: true }), run('分至'),
+        run('     ', { underline: true }), run('年'),
+        run('    ', { underline: true }), run('月'),
+        run('   ', { underline: true }), run('日'),
+        run('    ', { underline: true }), run('時'),
+        run('   ', { underline: true }), run('分（星期'),
+        run('  ', { underline: true }), run('）')
+      ];
+
+      // 施工項目分行段落
+      const workLines = (data.workItem || '').split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+      const workItemParagraphs = [];
+      if (workLines.length === 0) {
+        workItemParagraphs.push(para([run('3.施工項目：'), run('（無）', { underline: true })]));
+      } else {
+        workItemParagraphs.push(para([run('3.施工項目：'), run(workLines[0], { underline: true })]));
+        for (let wi = 1; wi < workLines.length; wi++) {
+          workItemParagraphs.push(para([run('  '), run(workLines[wi], { underline: true })]));
+        }
+      }
+
+      // 第 1 頁：申請單主文（精準壓縮行距與簽章留白，確保 100% 穩固在一頁 A4 內）
+      const page1Children = [
+        para([run('輸變電工程處', { size: 32, bold: true })], { align: D.AlignmentType.CENTER, after: 0, line: 280 }),
+        para([run('承攬商假日、加班施工申請單', { size: 32, bold: true })], { align: D.AlignmentType.CENTER, after: 20, line: 280 }),
+        para([
+          run('申請日期：'),
+          run(roc.rocY, { underline: true }), run('年'),
+          run(roc.m, { underline: true }), run('月'),
+          run(roc.d, { underline: true }), run('日')
+        ], { align: D.AlignmentType.RIGHT, after: 0 }),
+        para([
+          run('申請單編號：'),
+          run(data.docNo ? ('    ' + data.docNo + '    ') : '          ', { underline: true })
+        ], { align: D.AlignmentType.RIGHT, after: 20 }),
+        para([
+          run('工程名稱：'),
+          run('345kV港風〜中科、橫山〜中科電纜線路潛盾洞道暨附屬機電統包工程(第一工區)', { underline: true })
+        ], { after: 10 }),
+        para([
+          run('工程編號：'),
+          run('65513510080', { underline: true })
+        ], { after: 25 }),
+        para([
+          run('一、因工程需要，本公司需  ' + (isHoliday ? '■' : '□') + '假日及休息日（總稱假日）施工　' + (!isHoliday ? '■' : '□') + '加班（規定工作時間外）施工')
+        ], { after: 15 }),
+        para([run('二、本公司承諾不任意調整施工時間或增加其他施工項目。')], { after: 15 }),
+        para([run('三、本公司當依契約及相關法令規章規定，由工地負責人及工安負責人駐場監辦，確實執行各項工程品質及工安環保管理措施，若有未盡工安維護事項，當負違約責任(含停工、罰款及接受暫停發放工程估驗款等處置)。')], { after: 25 }),
+        para([run('此 致　輸變電工程處中區施工處（所）', { bold: true })], { after: 15 }),
+        para([
+          run('廠商名稱：'),
+          run('中華工程股份有限公司', { underline: true }),
+          run('（廠商全名及印鑑）　負責人：'),
+          run(' 鄭斯聰 ', { underline: true })
+        ], { after: 25 }),
+        para([run('※乙方□通報、■申請事項：', { bold: true })], { after: 15 }),
+        para([run('1.' + (isHoliday ? '■' : '□') + '假日施工時間：')].concat(isHoliday ? timeRangeRuns : blankTimeRuns), { after: 15 }),
+        para([run('  ' + (!isHoliday ? '■' : '□') + '加  班 時  間：')].concat(!isHoliday ? timeRangeRuns : blankTimeRuns), { after: 15 }),
+        para([
+          run('2.施工地點：'),
+          run(data.location || '西屯區、龍井區、沙鹿區', { underline: true })
+        ], { after: 15 })
+      ].concat(workItemParagraphs).concat([
+        para([
+          run('4.施工人員姓名：共計' + roster.length + '名（台籍:' + twCnt + '人、泰籍:' + thaiCnt + '人）')
+        ], { before: 10, after: 35 }),
+        para([
+          run('奧村工地負責人簽章：'), run('                ', { underline: true }),
+          run('　奧村工安負責人簽章：'), run('                ', { underline: true })
+        ], { after: 40 }),
+        para([
+          run('中華工地負責人簽章：'), run('                ', { underline: true }),
+          run('　中華工安負責人簽章：'), run('                ', { underline: true })
+        ], { after: 35 }),
+        para([run('甲方審查意見：（以下廠商免填列）', { bold: true })], { after: 15 }),
+        para([run('1.□同意乙方申請。惟乙方應遵循勞動基準法第36條規定，所派之出工人員除具該條文所定特殊情形並經勞雇雙方協商同意者外，不得有連續工作逾六日之情形。')], { after: 10 }),
+        para([run('2.□本案因配合送電需求，屬急迫性工程　　3.□不同意乙方申請，請勿施工。（原因：                    ）')], { after: 10 }),
+        para([run('4.審查意見已於   年   月   日   時   分告知貴公司          君。')], { after: 10 }),
+        para([
+          run('  擬派'),
+          run('                                             ', { underline: true }),
+          run('加班，執行工安、品質檢驗事宜。')
+        ], { after: 30 }),
+        para([run('中興監造單位：          連絡員：        領班：        課長:         經理')], { after: 0 })
+      ]);
+
+      // 第 2 頁起：承攬商申請加班預定施工人員名冊（每頁 38 人，雙欄 19 列）
+      const perPage = 38;
+      const totalPages = Math.max(1, Math.ceil(roster.length / perPage));
+      const fullTimeHeaderStr = '自' + roc.full + st.hh + '時' + st.mm + '分至' + roc.full + et.hh + '時' + et.mm + '分（星期' + roc.wd + '）';
+
+      const thinBorder = { style: D.BorderStyle.SINGLE, size: 4, color: '000000' };
+      const cellBorders = { top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder };
+
+      // 10 欄寬度（總寬約 10200 dxa，對應 A4 扣左右 1.4cm 邊界）
+      const colWidths = [520, 1220, 880, 1280, 1200, 520, 1220, 880, 1280, 1200];
+
+      const makeCell = function(txt, widthDxa, align, colSpan) {
+        return new D.TableCell({
+          width: { size: widthDxa, type: D.WidthType.DXA },
+          columnSpan: colSpan || 1,
+          borders: cellBorders,
+          verticalAlign: D.VerticalAlign.CENTER,
+          margins: { top: 45, bottom: 45, left: 40, right: 40 },
+          children: [
+            new D.Paragraph({
+              alignment: align || D.AlignmentType.CENTER,
+              spacing: { before: 0, after: 0, line: 240 },
+              children: [new D.TextRun({ text: txt || '', font: FONT_NAME, size: 21 })] // 10.5pt
+            })
+          ]
+        });
+      };
+
+      const rosterPagesChildren = [];
+      for (let p = 0; p < totalPages; p++) {
+        rosterPagesChildren.push(
+          para([run('承攬商申請加班預定施工人員名冊', { size: 36 })], { align: D.AlignmentType.CENTER, pageBreakBefore: true, after: 40 }),
+          para([run('工程名稱：'), run('345kV港風〜中科、橫山〜中科電纜線路潛盾洞道暨附屬機電統包工程(第一工區)', { underline: true })], { after: 20 }),
+          para([run('工程編號：'), run('65513510080', { underline: true })], { after: 20 }),
+          para([run('加班日期：'), run(fullTimeHeaderStr, { underline: true })], { after: 60 })
+        );
+
+        const tableRows = [];
+        // 表頭列
+        const hdrTitles = ['編號', '公司', '姓名', '工種', '工作證號', '編號', '公司', '姓名', '工種', '工作證號'];
+        tableRows.push(new D.TableRow({
+          tableHeader: true,
+          children: hdrTitles.map(function(ht, ci) { return makeCell(ht, colWidths[ci], D.AlignmentType.CENTER); })
+        }));
+
+        const baseIdx = p * perPage;
+        for (let r = 0; r < 19; r++) {
+          const leftIdx = baseIdx + r;
+          const rightIdx = baseIdx + r + 19;
+          const L = roster[leftIdx];
+          const R = roster[rightIdx];
+
+          tableRows.push(new D.TableRow({
+            children: [
+              makeCell(L ? String(leftIdx + 1) : '', colWidths[0], D.AlignmentType.CENTER),
+              makeCell(L ? L.company : '', colWidths[1], D.AlignmentType.CENTER),
+              makeCell(L ? L.name : '', colWidths[2], D.AlignmentType.CENTER),
+              makeCell(L ? L.trade : '', colWidths[3], D.AlignmentType.CENTER),
+              makeCell(L ? L.workId : '', colWidths[4], D.AlignmentType.CENTER),
+              makeCell(R ? String(rightIdx + 1) : '', colWidths[5], D.AlignmentType.CENTER),
+              makeCell(R ? R.company : '', colWidths[6], D.AlignmentType.CENTER),
+              makeCell(R ? R.name : '', colWidths[7], D.AlignmentType.CENTER),
+              makeCell(R ? R.trade : '', colWidths[8], D.AlignmentType.CENTER),
+              makeCell(R ? R.workId : '', colWidths[9], D.AlignmentType.CENTER)
+            ]
+          }));
+        }
+
+        // 合計列（合併 10 欄）
+        tableRows.push(new D.TableRow({
+          children: [
+            makeCell('合   計：' + roster.length + '名', 10200, D.AlignmentType.LEFT, 10)
+          ]
+        }));
+
+        rosterPagesChildren.push(new D.Table({
+          width: { size: 10200, type: D.WidthType.DXA },
+          rows: tableRows
+        }));
+      }
+
+      const wordDoc = new D.Document({
+        sections: [{
+          properties: {
+            page: {
+              size: { width: 11906, height: 16838 }, // A4
+              margin: { top: 567, bottom: 567, left: 794, right: 794 } // 上下 1.0cm, 左右 1.4cm
+            }
+          },
+          children: page1Children.concat(rosterPagesChildren)
+        }]
+      });
+
+      const blob = await D.Packer.toBlob(wordDoc);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const fileTitle = isHoliday ? '承攬商假日施工申請單' : '承攬商加班施工申請單';
+      a.download = fileTitle + '_' + roc.rocY + roc.m + roc.d + (data.docNo ? ('_' + data.docNo) : '') + '.docx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showAppMsg('✅ 已產生純正 Word 申請單（.docx），開啟零轉檔視窗！', false);
+    } catch (err) {
+      showAppMsg('匯出 Word (.docx) 失敗：' + err.message, true);
+    }
+  }
+  async function submitOvertimeReport() {
+    const workDate = document.getElementById('otDate').value;
+    const docNo = document.getElementById('otDocNo').value.trim();
+    const otType = document.getElementById('otType').value;
+    const location = document.getElementById('otLocation').value.trim();
+    const workItem = document.getElementById('otWorkItem').value.trim();
+    const startTime = document.getElementById('otStartTime').value;
+    const endTime = document.getElementById('otEndTime').value;
+    const director = document.getElementById('otDirector').value;
+    const safetyOfficer = document.getElementById('otSafetyOfficer').value;
+    const cctvOfficer = document.getElementById('otCctvOfficer').value;
+    const siteEngineer = document.getElementById('otSiteEngineer').value;
+
+    const attendees = Object.values(selectedOtWorkersMap).concat(tempOtWorkers);
+
+    if (!workItem) {
+      showAppMsg('請填寫「施工工項」', true);
+      return;
+    }
+    if (!attendees.length) {
+      showAppMsg('請至少勾選或補登 1 位實際加班人員', true);
+      return;
+    }
+
+    const btn = document.getElementById('btnSubmitOvertime');
+    btn.disabled = true;
+    btn.textContent = '⏳ 正在寫入雲端加班管制表...';
+
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const payloadOt = {
+        workDate: workDate,
+        docNo: docNo,
+        otType: otType,
+        location: location,
+        workItem: workItem,
+        startTime: startTime,
+        endTime: endTime,
+        director: director,
+        safetyOfficer: safetyOfficer,
+        cctvOfficer: cctvOfficer,
+        siteEngineer: siteEngineer,
+        attendees: attendees
+      };
+      const res = await callGasApi({ action: 'submitOvertime', token: token, overtime: payloadOt });
+      if (!res.ok) {
+        showAppMsg(res.error || '送出失敗', true);
+      } else {
+        // 產生 LINE 群組通報文字
+        const lines = [
+          '【345kV 潛盾洞道第一工區 - ' + otType + '通報】',
+          '📅 日期：' + workDate + '（預計下班：' + endTime + '）',
+          '📍 施工位置：' + (location || '全工區'),
+          '🔨 施工工項：' + workItem,
+          '👷 輪值工地主任：' + (director || '未指定'),
+          '🦺 輪值職安人員：' + (safetyOfficer || '未指定'),
+          '📹 CCTV監控人員：' + (cctvOfficer || '未指定')
+        ];
+        if (siteEngineer) lines.push('🏗️ 值班現場工程師：' + siteEngineer);
+        lines.push('👥 實際加班總人數：' + attendees.length + ' 人');
+        lines.push('------------------------');
+        attendees.forEach(function(a, i) {
+          const certStr = (a.certs && a.certs.length) ? ' [' + a.certs.join('、') + ']' : '';
+          lines.push((i + 1) + '. 【' + a.company + '】' + a.name + '（' + a.workId + '）' + certStr);
+        });
+
+        document.getElementById('otLineReportText').value = lines.join('\n');
+        document.getElementById('otLineReportWrap').classList.remove('hidden');
+
+        showAppMsg('✅ 今日加班回報（共 ' + attendees.length + ' 人）已同步寫入 Google 試算表！可複製下方 LINE 通報貼到群組。', false);
+        await syncCloudData(false);
+        initOvertimeUI();
+      }
+    } catch (err) {
+      showAppMsg('送出失敗：' + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📤 送出今日加班回報並同步雲端';
+    }
+  }
+
+  function renderOvertimesHistory() {
+    const box = document.getElementById('otHistoryList');
+    box.innerHTML = '';
+    if (!overtimesData.length) {
+      box.innerHTML = '<div class="small-muted">尚無夜間／假日加班回報紀錄</div>';
+      return;
+    }
+    overtimesData.slice(0, 15).forEach(function(o) {
+      const div = document.createElement('div');
+      div.className = 'card-item';
+      const namesPreview = (o.attendees || []).slice(0, 5).map(function(a) {
+        return '【' + a.company + '】' + a.name;
+      }).join('、') + ((o.attendees || []).length > 5 ? ' ...等' : '');
+
+      div.innerHTML =
+        '<div class="card-header">' +
+          '<strong>' + o.workDate + ' ｜ ' + o.otType + '（' + o.totalCount + '人）</strong>' +
+          '<span class="tag tag-ok">下班 ' + o.endTime + '</span>' +
+        '</div>' +
+        '<div style="font-size:13px; font-weight:700; color:#0f5132;">工項：' + (o.location ? '[' + o.location + '] ' : '') + o.workItem + '</div>' +
+        '<div class="small-muted">主任：' + (o.director || '-') + ' ｜ 職安：' + (o.safetyOfficer || '-') + ' ｜ CCTV：' + (o.cctvOfficer || '-') + '</div>' +
+        '<div class="small-muted" style="margin-top:4px;">人員：' + namesPreview + '（回報人：' + o.reporterName + '）</div>';
+
+      const histActions = document.createElement('div');
+      histActions.className = 'card-actions';
+
+      const btnPrintHist = document.createElement('button');
+      btnPrintHist.type = 'button';
+      btnPrintHist.className = 'btn-sm btn-sm-primary';
+      btnPrintHist.textContent = '🖨️ 列印此加班單';
+      btnPrintHist.addEventListener('click', function() { openOvertimePrintPreview(o); });
+
+      const btnWordHist = document.createElement('button');
+      btnWordHist.type = 'button';
+      btnWordHist.className = 'btn-sm';
+      btnWordHist.style.cssText = 'border-color:#1d4ed8; color:#1d4ed8; background:#eff6ff;';
+      btnWordHist.textContent = '📄 下載正式 Word (.docx)';
+      btnWordHist.addEventListener('click', function() { exportOvertimeToWord(o); });
+
+      histActions.appendChild(btnPrintHist);
+      histActions.appendChild(btnWordHist);
+      div.appendChild(histActions);
+      box.appendChild(div);
+    });
+  }
+
+  // 匯出加班管制原生 Excel (.xlsx)
+  async function exportOvertimesToExcel() {
+    if (!overtimesData || !overtimesData.length) {
+      showAppMsg('目前尚無加班紀錄可匯出', true);
+      return;
+    }
+    if (typeof ExcelJS === 'undefined') {
+      showAppMsg('Excel 元件載入中，請稍候再試', true);
+      return;
+    }
+
+    try {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('夜間假日加班管制總表');
+      const today = new Date().toISOString().slice(0, 10);
+
+      ws.mergeCells('A1:L1');
+      const tCell = ws.getCell('A1');
+      tCell.value = '345kV 潛盾洞道工程（第一工區）夜間及假日加班人員管制總表（匯出日期：' + today + '）';
+      tCell.font = { name: 'Microsoft JhengHei', size: 13, bold: true, color: { argb: 'FF0F5132' } };
+      tCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+      ws.getRow(1).height = 28;
+
+      const headers = ['加班日期', '加班類別', '施工位置', '施工工項', '預計下班', '值班工地主任', '值班職安人員', 'CCTV監控人員', '值班工程師', '實際總人數', '加班人員明細（廠商/姓名/證號/證照）', '回報人員'];
+      const hRow = ws.getRow(2);
+      hRow.values = headers;
+      hRow.height = 24;
+      hRow.eachCell(function(c) {
+        c.font = { name: 'Microsoft JhengHei', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F5132' } };
+        c.alignment = { vertical: 'middle', horizontal: 'center' };
+      });
+
+      ws.columns = [
+        { width: 13 }, { width: 12 }, { width: 16 }, { width: 24 }, { width: 11 },
+        { width: 20 }, { width: 20 }, { width: 20 }, { width: 20 }, { width: 12 },
+        { width: 48 }, { width: 14 }
+      ];
+
+      overtimesData.forEach(function(o, idx) {
+        const row = ws.getRow(idx + 3);
+        const detailStr = (o.attendees || []).map(function(a) {
+          const cs = (a.certs && a.certs.length) ? '[' + a.certs.join('/') + ']' : '';
+          return '【' + a.company + '】' + a.name + '(' + a.workId + ')' + cs;
+        }).join('；');
+
+        row.values = [
+          o.workDate, o.otType, o.location, o.workItem, o.endTime,
+          o.director, o.safetyOfficer, o.cctvOfficer, o.siteEngineer,
+          o.totalCount, detailStr, o.reporterName
+        ];
+        row.height = Math.max(26, Math.ceil(detailStr.length / 32) * 18);
+        row.eachCell(function(c) {
+          c.font = { name: 'Microsoft JhengHei', size: 10.5 };
+          c.alignment = { vertical: 'middle', wrapText: true };
+          c.border = {
+            top: { style: 'thin', color: { argb: 'FF9CA3AF' } },
+            left: { style: 'thin', color: { argb: 'FF9CA3AF' } },
+            bottom: { style: 'thin', color: { argb: 'FF9CA3AF' } },
+            right: { style: 'thin', color: { argb: 'FF9CA3AF' } }
+          };
+        });
+      });
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '345kV夜間假日加班管制總表_' + today + '.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showAppMsg('✅ 已匯出夜間／假日加班管制總表 (.xlsx)！', false);
+    } catch (err) {
+      showAppMsg('匯出失敗：' + err.message, true);
+    }
+  }
+
+  // ==========================================
+  // 機具與檢點匯出及既有系統功能
+  // ==========================================
+  async function exportMachinesWithPhotosToExcel() {
+    if (isOperator()) {
+      showAppMsg('權限不足：操作手帳號無法匯出清冊', true);
+      return;
+    }
+    if (!machinesData || !machinesData.length) {
+      showAppMsg('目前沒有機具資料可匯出', true);
+      return;
+    }
+    if (typeof ExcelJS === 'undefined') {
+      showAppMsg('Excel 元件載入中，請稍候 2 秒再按一次匯出', true);
+      return;
+    }
+
+    const btn = document.getElementById('btnExportMachines');
+    btn.disabled = true;
+    btn.textContent = '⏳ 產生含照片 Excel 中...';
+
+    try {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('345kV機具總清冊', { views: [{ state: 'frozen', ySplit: 2 }] });
+      const statusMap = { OK: '正常運作', WARN: '待檢／將到期', STOP: '停用管制', RETIRED: '已離廠退場' };
+
+      let activeCount = 0, retiredCount = 0;
+      machinesData.forEach(function(m) { if (m.status === 'RETIRED') retiredCount++; else activeCount++; });
+
+      const today = new Date().toISOString().slice(0, 10);
+      const scopeTitle = isSafetyOrAdmin() ? '全工區機械設備統整清冊' : ('承攬商【' + (currentUser.company || '') + '】機械設備清冊');
+
+      ws.mergeCells('A1:M1');
+      const titleCell = ws.getCell('A1');
+      titleCell.value = '345kV 潛盾洞道工程（第一工區）' + scopeTitle + '（匯出日期：' + today + ' ｜ 在場：' + activeCount + ' 台、已離廠：' + retiredCount + ' 台）';
+      titleCell.font = { name: 'Microsoft JhengHei', size: 13, bold: true, color: { argb: 'FF0F5132' } };
+      titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+      titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      ws.getRow(1).height = 30;
+
+      const headers = ['機具編號', '合格證號', '機具名稱', '子類別', '工程單位', '所屬承攬廠商', '保管人', '聯絡電話', '合格證期限', '進退場狀態', '管制狀態', '進場／離廠備註', '機具現場實拍照'];
+      const headerRow = ws.getRow(2);
+      headerRow.values = headers;
+      headerRow.height = 26;
+      headerRow.eachCell(function(cell) {
+        cell.font = { name: 'Microsoft JhengHei', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F5132' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cell.border = { top: { style: 'thin', color: { argb: 'FF374151' } }, left: { style: 'thin', color: { argb: 'FF374151' } }, bottom: { style: 'thin', color: { argb: 'FF374151' } }, right: { style: 'thin', color: { argb: 'FF374151' } } };
+      });
+
+      ws.columns = [
+        { width: 13 }, { width: 16 }, { width: 22 }, { width: 16 }, { width: 20 },
+        { width: 18 }, { width: 18 }, { width: 15 }, { width: 15 }, { width: 14 },
+        { width: 14 }, { width: 24 }, { width: 25 }
+      ];
+
+      for (let i = 0; i < machinesData.length; i++) {
+        const m = machinesData[i];
+        const rowNum = i + 3;
+        const isRetired = m.status === 'RETIRED';
+        const row = ws.getRow(rowNum);
+
+        row.values = [
+          m.id || '', m.certNo || m.id || '', m.name || '', m.category || '', m.unit || '',
+          m.company || '', m.keeper || '', m.phone || '', formatCleanDate(m.certExpiry),
+          isRetired ? '已離廠退場' : '在場作業中', statusMap[m.status] || m.status || '',
+          m.note || '', m.photoData ? '' : '未上傳照片'
+        ];
+        row.height = m.photoData ? 92 : 28;
+
+        row.eachCell({ includeEmpty: true }, function(cell, colNumber) {
+          cell.font = { name: 'Microsoft JhengHei', size: 10.5, bold: (colNumber === 1 || colNumber === 3 || colNumber === 10 || colNumber === 11), color: { argb: m.photoData || colNumber !== 13 ? 'FF1F2937' : 'FF9CA3AF' } };
+          if (isRetired) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3F4F6' } };
+          if (colNumber === 10) cell.font.color = { argb: isRetired ? 'FF6B7280' : 'FF0F5132' };
+          if (colNumber === 11) cell.font.color = { argb: isRetired ? 'FF4B5563' : (m.status === 'OK' ? 'FF166534' : (m.status === 'WARN' ? 'FF92400E' : 'FF991B1B')) };
+          cell.alignment = { vertical: 'middle', horizontal: [1, 2, 8, 9, 10, 11, 13].indexOf(colNumber) !== -1 ? 'center' : 'left', wrapText: true };
+          cell.border = { top: { style: 'thin', color: { argb: 'FF9CA3AF' } }, left: { style: 'thin', color: { argb: 'FF9CA3AF' } }, bottom: { style: 'thin', color: { argb: 'FF9CA3AF' } }, right: { style: 'thin', color: { argb: 'FF9CA3AF' } } };
+        });
+
+        if (m.photoData && m.photoData.indexOf('data:image/') === 0) {
+          const extMatch = m.photoData.match(/^data:image\/(png|jpeg|jpg);base64,/i);
+          const ext = extMatch && extMatch[1].toLowerCase() === 'png' ? 'png' : 'jpeg';
+          const imageId = wb.addImage({ base64: m.photoData, extension: ext });
+          ws.addImage(imageId, { tl: { col: 12.12, row: rowNum - 1 + 0.08 }, ext: { width: 150, height: 108 }, editAs: 'oneCell' });
+        }
+      }
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '345kV機具總清冊_含照片_' + today + '.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showAppMsg('✅ 已匯出原生 Excel 總表（.xlsx）！', false);
+    } catch (err) {
+      showAppMsg('匯出失敗：' + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📥 匯出含照片 Excel (.xlsx)';
+    }
+  }
+
+  function exportInspectionsToExcel() {
+    if (isOperator()) return;
+    if (!inspectionsData || !inspectionsData.length) {
+      showAppMsg('目前尚無檢點紀錄可匯出', true);
+      return;
+    }
+    const escapeCell = function(val) {
+      const str = String(val === null || val === undefined ? '' : val).replace(/\r?\n/g, ' ');
+      return (str.indexOf(',') !== -1 || str.indexOf('"') !== -1) ? '"' + str.replace(/"/g, '""') + '"' : str;
+    };
+    const headers = ['檢點時間', '機具編號', '機具名稱', '檢點人員工號', '檢點人員姓名', '檢點結果', '檢點項目摘要', '異常或備註說明'];
+    const lines = [headers.map(escapeCell).join(',')];
+    inspectionsData.forEach(function(item) {
+      lines.push([
+        item.timestamp ? item.timestamp.replace('T', ' ').slice(0, 19) : '',
+        item.machineId, item.machineName, item.inspectorId, item.inspectorName,
+        item.result, item.itemsSummary || '', item.remark || ''
+      ].map(escapeCell).join(','));
+    });
+    const today = new Date().toISOString().slice(0, 10);
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '345kV機具每日檢點紀錄_' + today + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showAppMsg('✅ 已匯出 ' + inspectionsData.length + ' 筆每日檢點紀錄', false);
+  }
+
+  async function loadPublicMachineView(machineId) {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('publicCardView').classList.remove('hidden');
+
+    try {
+      const res = await callGasApi({ action: 'getPublicMachine', machineId: machineId });
+      document.getElementById('publicLoading').classList.add('hidden');
+      if (!res.ok) {
+        const errBox = document.getElementById('publicError');
+        errBox.textContent = res.error || '讀取機具資料失敗';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const m = res.machine;
+      document.getElementById('publicContent').classList.remove('hidden');
+      document.getElementById('pubName').textContent = '[' + m.id + '] ' + m.name;
+      document.getElementById('pubCategory').textContent = m.category || '-';
+      document.getElementById('pubUnit').textContent = m.unit || '-';
+      document.getElementById('pubCompany').textContent = m.company || '-';
+      document.getElementById('pubCertNo').textContent = m.certNo || m.id;
+      document.getElementById('pubKeeper').textContent = m.keeper || '-';
+      document.getElementById('pubPhone').textContent = m.phone || '-';
+      document.getElementById('pubExpiry').textContent = formatCleanDate(m.certExpiry) || '-';
+      document.getElementById('pubNote').textContent = m.note || '無';
+
+      const stTag = document.getElementById('pubStatusTag');
+      if (m.status === 'OK') { stTag.className = 'tag tag-ok'; stTag.textContent = '正常運作'; }
+      else if (m.status === 'WARN') { stTag.className = 'tag tag-warn'; stTag.textContent = '待檢／將到期'; }
+      else if (m.status === 'RETIRED') { stTag.className = 'tag tag-out'; stTag.textContent = '已離廠退場'; }
+      else { stTag.className = 'tag tag-stop'; stTag.textContent = '停用管制'; }
+
+      const photoWrap = document.getElementById('pubPhotoWrap');
+      photoWrap.innerHTML = m.photoData ? '<img src="' + m.photoData + '" class="machine-thumb" alt="機具照片" />' : '';
+
+      const hList = document.getElementById('pubHistoryList');
+      hList.innerHTML = '';
+      const recs = res.recentInspections || [];
+      if (!recs.length) {
+        hList.innerHTML = '<div class="small-muted">尚無每日檢點紀錄</div>';
+      } else {
+        recs.forEach(function(r) {
+          const cls = r.result === 'OK' ? 'tag-ok' : (r.result === 'WARN' ? 'tag-warn' : 'tag-stop');
+          const t = r.timestamp ? r.timestamp.replace('T', ' ').slice(0, 16) : '';
+          const div = document.createElement('div');
+          div.className = 'card-item';
+          div.innerHTML = '<div class="card-header"><strong>' + t + '</strong><span class="tag ' + cls + '">' + r.result + '</span></div>' +
+            '<div class="small-muted">檢點人：' + r.inspectorName + ' ｜ ' + (r.remark || '檢點完成') + '</div>';
+          hList.appendChild(div);
+        });
+      }
+    } catch (err) {
+      document.getElementById('publicLoading').classList.add('hidden');
+      const errBox = document.getElementById('publicError');
+      errBox.textContent = '連線失敗：' + err.message;
+      errBox.classList.remove('hidden');
+    }
+  }
+
+  async function handleLogin() {
+    const mode = document.getElementById('authModeSelect').value;
+    const inputUrl = document.getElementById('gasUrlInput').value.trim();
+    const gasUrl = inputUrl || DEFAULT_GAS_URL;
+    const workId = document.getElementById('loginWorkId').value.trim().toUpperCase();
+    const password = document.getElementById('loginPassword').value;
+
+    if (!workId || !password) {
+      showLoginMsg('請輸入工作證號與密碼', true);
+      return;
+    }
+
+    localStorage.setItem(STORAGE_KEYS.AUTH_MODE, mode);
+    localStorage.setItem(STORAGE_KEYS.GAS_URL, gasUrl);
+
+    if (document.getElementById('rememberMe').checked) {
+      localStorage.setItem(STORAGE_KEYS.SAVED_ID, workId);
+      localStorage.setItem(STORAGE_KEYS.SAVED_PW, password);
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.SAVED_ID);
+      localStorage.removeItem(STORAGE_KEYS.SAVED_PW);
+    }
+
+    const btn = document.getElementById('btnLogin');
+    btn.disabled = true;
+    btn.textContent = '連線驗證中...';
+
+    try {
+      if (mode === 'local') {
+        currentUser = { workId: workId, name: '本機測試員', role: 'admin', company: '測試單位' };
+        enterApp();
+      } else {
+        const data = await callGasApi({ action: 'login', workId: workId, password: password });
+        if (!data.ok) {
+          showLoginMsg(data.error || '登入失敗', true);
+        } else {
+          localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
+          currentUser = data.user;
+          enterApp();
+        }
+      }
+    } catch (err) {
+      showLoginMsg('連線失敗，請確認網路或後端部署狀態：' + err.message, true);
+    } finally {
+      btn.disabled = false;
+      applyI18n();
+    }
+  }
+
+  function applyRolePermissions() {
+    const roleMap = {
+      admin: '系統管理員 (最高權限)',
+      safety: '職安／工程師',
+      contractor: '承攬商管理',
+      operator: '機具操作手'
+    };
+    document.getElementById('userHeaderName').textContent = currentUser.name + '（' + currentUser.workId + '）';
+    document.getElementById('userRoleBadge').textContent = roleMap[currentUser.role] || currentUser.role;
+
+    const isAllScope = isSafetyOrAdmin();
+    document.getElementById('userHeaderScope').textContent = isAllScope
+      ? '全工區總覽（' + (currentUser.company || 'JV') + '） · 雲端同步'
+      : '限定廠商範圍：【' + (currentUser.company || '未設定廠商') + '】 · 雲端同步';
+
+    document.getElementById('machineListHeader').textContent = isAllScope
+      ? '全工區機具統整清冊'
+      : '【' + (currentUser.company || '本公司') + '】機具清冊';
+
+    document.getElementById('tabBtnOvertime').style.display = isOperator() ? 'none' : 'block';
+    document.getElementById('tabBtnRegister').style.display = isSafetyOrAdmin() ? 'block' : 'none';
+    document.getElementById('tabBtnUsers').style.display = isAdmin() ? 'block' : 'none';
+
+    document.getElementById('btnExportMachines').style.display = isOperator() ? 'none' : 'inline-block';
+    document.getElementById('btnExportInspections').style.display = isOperator() ? 'none' : 'inline-block';
+    document.getElementById('retiredFilterWrap').style.display = isSafetyOrAdmin() ? 'flex' : 'none';
+  }
+
+  async function enterApp() {
+    document.getElementById('publicCardView').classList.add('hidden');
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('selfPwBox').classList.add('hidden');
+
+    applyRolePermissions();
+    await syncCloudData(false);
+
+    if (targetMachineFromQR) {
+      switchTab('inspect');
+      const sel = document.getElementById('inspectMachineSelect');
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === targetMachineFromQR) {
+          sel.value = targetMachineFromQR;
+          break;
+        }
+      }
+    } else {
+      switchTab('machines');
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem(STORAGE_KEYS.TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.USER);
+    currentUser = null;
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+  }
+
+  function toggleSelfPwBox() {
+    const box = document.getElementById('selfPwBox');
+    box.classList.toggle('hidden');
+    if (!box.classList.contains('hidden')) {
+      document.getElementById('selfOldPw').value = '';
+      document.getElementById('selfNewPw').value = '';
+      document.getElementById('selfNewPwConfirm').value = '';
+    }
+  }
+
+  async function submitSelfChangePassword() {
+    const oldPassword = document.getElementById('selfOldPw').value;
+    const newPassword = document.getElementById('selfNewPw').value;
+    const confirmPw = document.getElementById('selfNewPwConfirm').value;
+
+    if (!oldPassword || newPassword.length < 6) {
+      showAppMsg('請輸入舊密碼，且新密碼至少需 6 碼', true);
+      return;
+    }
+    if (newPassword !== confirmPw) {
+      showAppMsg('兩次輸入的新密碼不一致，請重新確認', true);
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({ action: 'changePassword', token: token, oldPassword: oldPassword, newPassword: newPassword });
+      if (!res.ok) {
+        showAppMsg(res.error || '修改密碼失敗', true);
+      } else {
+        if (localStorage.getItem(STORAGE_KEYS.SAVED_ID) === currentUser.workId) {
+          localStorage.setItem(STORAGE_KEYS.SAVED_PW, newPassword);
+          document.getElementById('loginPassword').value = newPassword;
+        }
+        toggleSelfPwBox();
+        showAppMsg('✅ 您的密碼已成功更新並同步至雲端！', false);
+      }
+    } catch (err) {
+      showAppMsg('修改密碼失敗：' + err.message, true);
+    }
+  }
+
+  function switchTab(tab) {
+    if (tab === 'overtime' && isOperator()) {
+      showAppMsg('權限不足：操作手帳號無法使用加班回報', true);
+      return;
+    }
+    if (tab === 'register' && !isSafetyOrAdmin()) {
+      showAppMsg('權限不足：僅管理員或職安人員可進場登錄機具', true);
+      return;
+    }
+    if (tab === 'users' && !isAdmin()) {
+      showAppMsg('權限不足：僅最高權限管理員可管理帳號', true);
+      return;
+    }
+
+    document.getElementById('panelPlacard').classList.add('hidden');
+    document.getElementById('panelOtPrint').classList.add('hidden');
+    ['machines', 'inspect', 'overtime', 'register', 'users'].forEach(function(t) {
+      const cap = t.charAt(0).toUpperCase() + t.slice(1);
+      document.getElementById('panel' + cap).classList.add('hidden');
+      document.getElementById('tabBtn' + cap).classList.remove('active');
+    });
+    const activeCap = tab.charAt(0).toUpperCase() + tab.slice(1);
+    document.getElementById('panel' + activeCap).classList.remove('hidden');
+    document.getElementById('tabBtn' + activeCap).classList.add('active');
+
+    if (tab === 'overtime') initOvertimeUI();
+    if (tab === 'users' && isAdmin()) loadUsersList();
+  }
+
+  async function syncCloudData(notify) {
+    if (notify === undefined) notify = true;
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const results = await Promise.all([
+        callGasApi({ action: 'listMachines', token: token }),
+        callGasApi({ action: 'listInspections', token: token }),
+        callGasApi({ action: 'listWorkers', token: token }),
+        callGasApi({ action: 'listOvertimes', token: token })
+      ]);
+      const mRes = results[0];
+      const iRes = results[1];
+      const wRes = results[2];
+      const oRes = results[3];
+
+      if (mRes.ok) {
+        machinesData = mRes.machines || [];
+        renderMachines();
+      } else if (mRes.error && mRes.error.indexOf('憑證') !== -1) {
+        logout();
+        showLoginMsg(mRes.error, true);
+        return;
+      }
+
+      if (iRes.ok) {
+        inspectionsData = iRes.inspections || [];
+        renderInspections();
+      }
+      if (wRes && wRes.ok) workersData = wRes.workers || [];
+      if (oRes && oRes.ok) overtimesData = oRes.overtimes || [];
+
+      if (notify) showAppMsg('✅ 已與 Google 試算表完成最新資料同步', false);
+    } catch (err) {
+      showAppMsg('同步失敗：' + err.message, true);
+    }
+  }
+
+  function renderMachines() {
+    let ok = 0, warn = 0, stop = 0;
+    const showRetired = isSafetyOrAdmin() && document.getElementById('chkShowRetired').checked;
+    const listBox = document.getElementById('machineListContainer');
+    const selBox = document.getElementById('inspectMachineSelect');
+    listBox.innerHTML = '';
+    selBox.innerHTML = '';
+
+    machinesData.forEach(function(m) {
+      const isRetired = m.status === 'RETIRED';
+      if (!isRetired) {
+        if (m.status === 'OK') ok++;
+        else if (m.status === 'WARN') warn++;
+        else stop++;
+
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = '[' + m.id + '] ' + m.name + (m.company ? '（' + m.company + '）' : '');
+        selBox.appendChild(opt);
+      }
+
+      if (isRetired && !showRetired) return;
+
+      const tagCls = m.status === 'OK' ? 'tag-ok' : (m.status === 'WARN' ? 'tag-warn' : (isRetired ? 'tag-out' : 'tag-stop'));
+      const tagTxt = m.status === 'OK' ? '正常運作' : (m.status === 'WARN' ? '待檢／將到期' : (isRetired ? '已離廠退場' : '停用管制'));
+
+      const div = document.createElement('div');
+      div.className = 'card-item';
+
+      let html =
+        '<div class="card-header">' +
+          '<strong>[' + m.id + '] ' + m.name + '</strong>' +
+          '<span class="tag ' + tagCls + '">' + tagTxt + '</span>' +
+        '</div>' +
+        '<div class="small-muted">子類別：' + (m.category || '-') + ' ｜ 證號：' + (m.certNo || m.id) + '</div>' +
+        '<div class="small-muted">廠商：' + (m.company || '-') + ' ｜ 保管人：' + (m.keeper || '-') + ' ' + (m.phone || '') + '</div>' +
+        '<div class="small-muted">合格證期限：<strong>' + (formatCleanDate(m.certExpiry) || '-') + '</strong></div>';
+
+      if (m.photoData) {
+        html += '<img src="' + m.photoData + '" class="machine-thumb" alt="機具實拍照" />';
+      }
+      html += '<div style="font-size:13px; margin-top:4px;">狀態備註：' + (m.note || '無') + '</div>';
+      div.innerHTML = html;
+
+      const actions = document.createElement('div');
+      actions.className = 'card-actions';
+
+      if (isOperator()) {
+        const btnGoIns = document.createElement('button');
+        btnGoIns.type = 'button';
+        btnGoIns.className = 'btn-sm btn-sm-primary';
+        btnGoIns.textContent = '📋 填寫今日作業前檢點';
+        btnGoIns.addEventListener('click', function() {
+          switchTab('inspect');
+          document.getElementById('inspectMachineSelect').value = m.id;
+        });
+        actions.appendChild(btnGoIns);
+      } else {
+        const btnPlacard = document.createElement('button');
+        btnPlacard.type = 'button';
+        btnPlacard.className = 'btn-sm btn-sm-primary';
+        btnPlacard.textContent = '🖨️ 標示牌 / QR碼';
+        btnPlacard.addEventListener('click', function() { openPlacardPreview(m); });
+        actions.appendChild(btnPlacard);
+      }
+
+      if (isSafetyOrAdmin()) {
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'btn-sm';
+        btnEdit.textContent = '✏️ 編輯資料';
+        btnEdit.addEventListener('click', function() { loadMachineToEdit(m); });
+        actions.appendChild(btnEdit);
+
+        if (!isRetired) {
+          const btnRetire = document.createElement('button');
+          btnRetire.type = 'button';
+          btnRetire.className = 'btn-sm btn-sm-warn';
+          btnRetire.textContent = '📦 標記離廠';
+          btnRetire.addEventListener('click', function() { markMachineRetired(m); });
+          actions.appendChild(btnRetire);
+        }
+      }
+
+      if (isAdmin()) {
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn-sm btn-sm-danger';
+        btnDel.textContent = '🗑️ 刪除';
+        btnDel.addEventListener('click', function() { deleteMachineRow(m.id); });
+        actions.appendChild(btnDel);
+      }
+
+      div.appendChild(actions);
+      listBox.appendChild(div);
+    });
+
+    if (!listBox.children.length) {
+      listBox.innerHTML = isSafetyOrAdmin()
+        ? '<div class="small-muted">目前尚無在場機具資料，請點擊上方「進場登錄」新增。</div>'
+        : '<div class="small-muted">目前貴公司尚無登錄進場之機具資料，若有新機具進場請聯繫工地職安人員建檔。</div>';
+    }
+
+    document.getElementById('statOk').textContent = ok;
+    document.getElementById('statWarn').textContent = warn;
+    document.getElementById('statStop').textContent = stop;
+  }
+
+  function openPlacardPreview(m) {
+    document.getElementById('panelMachines').classList.add('hidden');
+    document.getElementById('panelPlacard').classList.remove('hidden');
+
+    document.getElementById('plcName').textContent = m.name || m.id;
+    document.getElementById('plcCategory').textContent = m.category || '車輛營建機械';
+    document.getElementById('plcUnit').textContent = m.unit || '中華工程／奧村組 JV';
+    document.getElementById('plcCompany').textContent = m.company || '-';
+    document.getElementById('plcCertNo').textContent = m.certNo || m.id;
+    document.getElementById('plcKeeper').textContent = m.keeper || '-';
+    document.getElementById('plcPhone').textContent = m.phone || '-';
+    document.getElementById('plcExpiry').textContent = formatCleanDate(m.certExpiry).replace(/-/g, '/') || '-';
+
+    const photoBox = document.getElementById('plcPhotoBox');
+    if (m.photoData) photoBox.innerHTML = '<img src="' + m.photoData + '" alt="機具實拍照" />';
+    else photoBox.innerHTML = '<span class="small-muted">尚未上傳實機照片</span>';
+
+    const baseUrl = window.location.origin + window.location.pathname;
+    const machineUrl = baseUrl + '?machine=' + encodeURIComponent(m.id);
+    const qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=' + encodeURIComponent(machineUrl);
+    document.getElementById('plcQrImg').src = qrApiUrl;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function loadMachineToEdit(m) {
+    if (!isSafetyOrAdmin()) return;
+    switchTab('register');
+    document.getElementById('regFormTitle').textContent = '編輯機具標示牌：' + m.id;
+    document.getElementById('regMachineId').value = m.id;
+    document.getElementById('regCertNo').value = m.certNo || m.id;
+    document.getElementById('regMachineName').value = m.name;
+    document.getElementById('regCategory').value = m.category || '車輛營建機械';
+    document.getElementById('regUnit').value = m.unit || '中華工程／奧村組 JV';
+    document.getElementById('regCompany').value = m.company || '';
+    document.getElementById('regKeeper').value = m.keeper || '';
+    document.getElementById('regPhone').value = m.phone || '';
+    document.getElementById('regCertExpiry').value = formatCleanDate(m.certExpiry) || '2027-12-31';
+    document.getElementById('regStatus').value = m.status || 'OK';
+    document.getElementById('regNote').value = m.note || '';
+    currentPhotoBase64 = m.photoData || '';
+
+    const prev = document.getElementById('regPhotoPreview');
+    if (currentPhotoBase64) { prev.src = currentPhotoBase64; prev.classList.remove('hidden'); }
+    else prev.classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearRegForm() {
+    document.getElementById('regFormTitle').textContent = '登錄進場機具與標示牌資料';
+    document.getElementById('regMachineId').value = '';
+    document.getElementById('regCertNo').value = '';
+    document.getElementById('regMachineName').value = '';
+    document.getElementById('regCompany').value = '';
+    document.getElementById('regKeeper').value = '';
+    document.getElementById('regPhone').value = '';
+    document.getElementById('regStatus').value = 'OK';
+    document.getElementById('regNote').value = '';
+    document.getElementById('regPhotoFile').value = '';
+    currentPhotoBase64 = '';
+    document.getElementById('regPhotoPreview').classList.add('hidden');
+  }
+
+  function handlePhotoSelected(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 480;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.68);
+        const prev = document.getElementById('regPhotoPreview');
+        prev.src = currentPhotoBase64;
+        prev.classList.remove('hidden');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function markMachineRetired(m) {
+    if (!isSafetyOrAdmin()) return;
+    if (!confirm('確定要將 [' + m.id + '] ' + m.name + ' 標記為「已離廠退場」嗎？')) return;
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const today = new Date().toISOString().slice(0, 10);
+      const updated = Object.assign({}, m, { status: 'RETIRED', note: '已離廠退場（' + today + '）' });
+      const res = await callGasApi({ action: 'upsertMachine', token: token, machine: updated });
+      if (!res.ok) showAppMsg(res.error || '更新失敗', true);
+      else { showAppMsg('✅ 已將 [' + m.id + '] 標記為已離廠退場', false); await syncCloudData(false); }
+    } catch (err) { showAppMsg('操作失敗：' + err.message, true); }
+  }
+
+  async function deleteMachineRow(machineId) {
+    if (!isAdmin()) return;
+    if (!confirm('確定要永久刪除機具 [' + machineId + '] 嗎？')) return;
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({ action: 'deleteMachine', token: token, machineId: machineId });
+      if (!res.ok) showAppMsg(res.error || '刪除失敗', true);
+      else { showAppMsg('✅ 已從雲端總表刪除機具 [' + machineId + ']', false); await syncCloudData(false); }
+    } catch (err) { showAppMsg('刪除失敗：' + err.message, true); }
+  }
+
+  function renderInspections() {
+    const box = document.getElementById('inspectionHistoryList');
+    box.innerHTML = '';
+    if (!inspectionsData.length) {
+      box.innerHTML = '<div class="small-muted">尚無雲端檢點紀錄</div>';
+      return;
+    }
+    inspectionsData.slice(0, 15).forEach(function(item) {
+      const tagCls = item.result === 'OK' ? 'tag-ok' : (item.result === 'WARN' ? 'tag-warn' : 'tag-stop');
+      const timeStr = item.timestamp ? item.timestamp.replace('T', ' ').slice(0, 16) : '';
+      const div = document.createElement('div');
+      div.className = 'card-item';
+      div.innerHTML =
+        '<div class="card-header"><strong>[' + item.machineId + '] ' + item.machineName + '</strong><span class="tag ' + tagCls + '">' + item.result + '</span></div>' +
+        '<div class="small-muted">檢點人：' + item.inspectorName + '（' + item.inspectorId + '）｜ 時間：' + timeStr + '</div>' +
+        '<div style="font-size:13px; margin-top:4px;">' + (item.remark || item.itemsSummary || '檢點完成') + '</div>';
+      box.appendChild(div);
+    });
+  }
+
+  async function submitInspection() {
+    const machineId = document.getElementById('inspectMachineSelect').value;
+    if (!machineId) return;
+    const machine = machinesData.find(function(m) { return m.id === machineId; }) || { name: '' };
+    const result = document.getElementById('inspectResultSelect').value;
+    const remark = document.getElementById('inspectRemark').value.trim();
+
+    const checkedCount = ['chk1', 'chk2', 'chk3', 'chk4'].filter(function(id) { return document.getElementById(id).checked; }).length;
+    const itemsSummary = '完成 ' + checkedCount + '/4 項作業前檢點';
+
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({
+        action: 'submitInspection',
+        token: token,
+        inspection: { machineId: machineId, machineName: machine.name, result: result, itemsSummary: itemsSummary, remark: remark }
+      });
+      if (!res.ok) showAppMsg(res.error || '送出失敗', true);
+      else {
+        document.getElementById('inspectRemark').value = '';
+        showAppMsg('✅ 檢點紀錄已寫入 Google 試算表並更新機具狀態！', false);
+        await syncCloudData(false);
+        switchTab('machines');
+      }
+    } catch (err) { showAppMsg('送出失敗：' + err.message, true); }
+  }
+
+  async function saveMachine() {
+    if (!isSafetyOrAdmin()) return;
+    const id = document.getElementById('regMachineId').value.trim().toUpperCase();
+    const certNo = document.getElementById('regCertNo').value.trim() || id;
+    const name = document.getElementById('regMachineName').value.trim();
+    const category = document.getElementById('regCategory').value;
+    const unit = document.getElementById('regUnit').value.trim();
+    const company = document.getElementById('regCompany').value.trim();
+    const keeper = document.getElementById('regKeeper').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const certExpiry = document.getElementById('regCertExpiry').value;
+    const status = document.getElementById('regStatus').value;
+    const note = document.getElementById('regNote').value.trim();
+
+    if (!id || !name) { showAppMsg('機具編號與名稱為必填', true); return; }
+
+    const btn = document.getElementById('btnSaveMachine');
+    btn.disabled = true;
+    btn.textContent = '同步寫入雲端中...';
+
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({
+        action: 'upsertMachine',
+        token: token,
+        machine: { id: id, name: name, category: category, unit: unit, company: company, certNo: certNo, certExpiry: certExpiry, keeper: keeper, phone: phone, status: status, note: note, photoData: currentPhotoBase64 }
+      });
+      if (!res.ok) showAppMsg(res.error || '儲存失敗', true);
+      else {
+        clearRegForm();
+        showAppMsg('✅ 機具 [' + id + '] 已同步存入雲端總表！', false);
+        await syncCloudData(false);
+        switchTab('machines');
+      }
+    } catch (err) { showAppMsg('儲存失敗：' + err.message, true); }
+    finally { btn.disabled = false; btn.textContent = '儲存機具並同步至 Google 試算表'; }
+  }
+
+  async function loadUsersList() {
+    if (!isAdmin()) return;
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({ action: 'listUsers', token: token });
+      if (!res.ok) { showAppMsg(res.error || '讀取名單失敗', true); return; }
+      const box = document.getElementById('usersListContainer');
+      box.innerHTML = '';
+      const roleLabels = { admin: '系統管理員', safety: '職安／工程師', contractor: '承攬商管理', operator: '機具操作手' };
+      (res.users || []).forEach(function(u) {
+        const isActive = u.status === 'ACTIVE';
+        const div = document.createElement('div');
+        div.className = 'card-item';
+
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        header.innerHTML = '<strong>' + u.name + '（' + u.workId + '）</strong><span class="tag ' + (isActive ? 'tag-ok' : 'tag-stop') + '">' + u.status + '</span>';
+
+        const meta = document.createElement('div');
+        meta.className = 'small-muted';
+        meta.textContent = '單位：' + (u.company || '-') + ' ｜ 權限：' + (roleLabels[u.role] || u.role) + ' ｜ 效期：' + (formatCleanDate(u.expiresAt) || '-');
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const btnReset = document.createElement('button');
+        btnReset.type = 'button';
+        btnReset.className = 'btn-sm btn-sm-warn';
+        btnReset.textContent = '🔑 重設密碼';
+        btnReset.addEventListener('click', function() { openAdminResetBox(u.workId, u.name); });
+
+        const btnStatus = document.createElement('button');
+        btnStatus.type = 'button';
+        btnStatus.className = isActive ? 'btn-sm btn-sm-danger' : 'btn-sm btn-sm-ok';
+        btnStatus.textContent = isActive ? '🚫 停用帳號' : '✅ 啟用帳號';
+        btnStatus.addEventListener('click', function() { toggleUserStatus(u.workId, isActive ? 'DISABLED' : 'ACTIVE'); });
+
+        actions.appendChild(btnReset);
+        actions.appendChild(btnStatus);
+
+        const isProtected = (u.workId === currentUser.workId || u.workId === 'ADMIN01');
+        if (!isProtected) {
+          const btnDelete = document.createElement('button');
+          btnDelete.type = 'button';
+          btnDelete.className = 'btn-sm btn-sm-danger';
+          btnDelete.style.background = '#dc2626';
+          btnDelete.style.color = '#ffffff';
+          btnDelete.textContent = '🗑️ 刪除帳號';
+          btnDelete.addEventListener('click', function() { deleteUserAccount(u.workId, u.name); });
+          actions.appendChild(btnDelete);
+        }
+
+        div.appendChild(header);
+        div.appendChild(meta);
+        div.appendChild(actions);
+        box.appendChild(div);
+      });
+    } catch (err) { showAppMsg('讀取帳號清單失敗：' + err.message, true); }
+  }
+
+  function openAdminResetBox(workId, name) {
+    const box = document.getElementById('adminResetBox');
+    document.getElementById('resetTargetWorkId').value = workId;
+    document.getElementById('resetTargetTitle').textContent = '🔑 重設密碼：' + name + '（' + workId + '）';
+    document.getElementById('resetTargetNewPw').value = '';
+    box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function closeAdminResetBox() { document.getElementById('adminResetBox').classList.add('hidden'); }
+
+  async function confirmAdminResetPassword() {
+    const targetWorkId = document.getElementById('resetTargetWorkId').value;
+    const newPassword = document.getElementById('resetTargetNewPw').value.trim();
+    if (!targetWorkId || newPassword.length < 6) { showAppMsg('新密碼至少需 6 碼', true); return; }
+
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({ action: 'adminResetPassword', token: token, targetWorkId: targetWorkId, newPassword: newPassword });
+      if (!res.ok) showAppMsg(res.error || '重設失敗', true);
+      else {
+        if (localStorage.getItem(STORAGE_KEYS.SAVED_ID) === targetWorkId) {
+          localStorage.setItem(STORAGE_KEYS.SAVED_PW, newPassword);
+          document.getElementById('loginPassword').value = newPassword;
+        }
+        closeAdminResetBox();
+        showAppMsg('✅ 已成功將 ' + targetWorkId + ' 的密碼重設為「' + newPassword + '」並解除鎖定！', false);
+        loadUsersList();
+      }
+    } catch (err) { showAppMsg('重設密碼失敗：' + err.message, true); }
+  }
+
+  async function toggleUserStatus(targetWorkId, status) {
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({ action: 'setUserStatus', token: token, targetWorkId: targetWorkId, status: status });
+      if (!res.ok) showAppMsg(res.error || '變更狀態失敗', true);
+      else { showAppMsg('✅ 已將 ' + targetWorkId + ' 狀態更新為 ' + status, false); loadUsersList(); }
+    } catch (err) { showAppMsg('變更狀態失敗：' + err.message, true); }
+  }
+
+  async function deleteUserAccount(targetWorkId, targetName) {
+    if (!isAdmin()) return;
+    if (!confirm('⚠️ 確定要永久刪除帳號「' + targetName + '（' + targetWorkId + '）」嗎？\n\n刪除後將從雲端試算表移除且無法復原！')) return;
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({ action: 'deleteUser', token: token, targetWorkId: targetWorkId });
+      if (!res.ok) {
+        showAppMsg(res.error || '刪除帳號失敗', true);
+      } else {
+        showAppMsg('✅ 已永久刪除帳號：' + targetName + '（' + targetWorkId + '）', false);
+        loadUsersList();
+      }
+    } catch (err) { showAppMsg('刪除帳號失敗：' + err.message, true); }
+  }
+
+  async function createNewUser() {
+    if (!isAdmin()) return;
+    const workId = document.getElementById('newWorkId').value.trim().toUpperCase();
+    const name = document.getElementById('newUserName').value.trim();
+    const company = document.getElementById('newUserCompany').value.trim();
+    const role = document.getElementById('newUserRole').value;
+    const password = document.getElementById('newUserPass').value;
+
+    if (!workId || !name || password.length < 6) { showAppMsg('請完整填寫工作證號、姓名與至少 6 碼密碼', true); return; }
+
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const res = await callGasApi({ action: 'createUser', token: token, newUser: { workId: workId, name: name, company: company, role: role, password: password } });
+      if (!res.ok) showAppMsg(res.error || '建立失敗', true);
+      else {
+        document.getElementById('newWorkId').value = '';
+        document.getElementById('newUserName').value = '';
+        document.getElementById('newUserPass').value = '';
+        showAppMsg('✅ 人員 ' + name + '（' + workId + '）帳號已建立並同步至雲端！', false);
+        loadUsersList();
+      }
+    } catch (err) { showAppMsg('建立帳號失敗：' + err.message, true); }
+  }
+
+  function copyShareLink() {
+    const baseUrl = window.location.origin + window.location.pathname;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(baseUrl).then(function() { showLoginMsg('✅ 已複製全工區總入口網址：' + baseUrl, false); }).catch(function() { showLoginMsg('全工區總入口網址：' + baseUrl, false); });
+    } else showLoginMsg('全工區總入口網址：' + baseUrl, false);
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('btnLangLogin').addEventListener('click', toggleLang);
+    document.getElementById('btnLangApp').addEventListener('click', toggleLang);
+    document.getElementById('btnResetConn').addEventListener('click', resetConnection);
+    document.getElementById('authModeSelect').addEventListener('change', onModeChange);
+    document.getElementById('btnLogin').addEventListener('click', handleLogin);
+    document.getElementById('btnShare').addEventListener('click', copyShareLink);
+    const btnToggleLog = document.getElementById('btnToggleChangelogLogin');
+    if (btnToggleLog) {
+      btnToggleLog.addEventListener('click', function() {
+        const moreBox = document.getElementById('moreChangelogLogin');
+        const isHidden = moreBox.classList.toggle('hidden');
+        btnToggleLog.textContent = isHidden ? '查看全部更新' : '收合歷史更新';
+      });
+    }
+    document.getElementById('btnLogout').addEventListener('click', logout);
+    document.getElementById('btnToggleSelfPw').addEventListener('click', toggleSelfPwBox);
+    document.getElementById('btnCloseSelfPw').addEventListener('click', toggleSelfPwBox);
+    document.getElementById('btnSubmitSelfPw').addEventListener('click', submitSelfChangePassword);
+    document.getElementById('tabBtnMachines').addEventListener('click', function() { switchTab('machines'); });
+    document.getElementById('tabBtnInspect').addEventListener('click', function() { switchTab('inspect'); });
+    document.getElementById('tabBtnOvertime').addEventListener('click', function() { switchTab('overtime'); });
+    document.getElementById('tabBtnRegister').addEventListener('click', function() { switchTab('register'); });
+    document.getElementById('tabBtnUsers').addEventListener('click', function() { switchTab('users'); });
+    document.getElementById('btnExportMachines').addEventListener('click', exportMachinesWithPhotosToExcel);
+    document.getElementById('btnExportInspections').addEventListener('click', exportInspectionsToExcel);
+    document.getElementById('btnSyncMachines').addEventListener('click', function() { syncCloudData(true); });
+    document.getElementById('chkShowRetired').addEventListener('change', renderMachines);
+    document.getElementById('btnBackFromPlacard').addEventListener('click', function() { switchTab('machines'); });
+    document.getElementById('btnPrintPlacard').addEventListener('click', function() { window.print(); });
+    document.getElementById('btnClearRegForm').addEventListener('click', clearRegForm);
+    document.getElementById('regPhotoFile').addEventListener('change', handlePhotoSelected);
+    document.getElementById('btnSubmitInspect').addEventListener('click', submitInspection);
+    document.getElementById('btnSaveMachine').addEventListener('click', saveMachine);
+    document.getElementById('btnCreateUser').addEventListener('click', createNewUser);
+    document.getElementById('btnCloseAdminReset').addEventListener('click', closeAdminResetBox);
+    document.getElementById('btnConfirmAdminReset').addEventListener('click', confirmAdminResetPassword);
+    document.getElementById('btnLoadUsers').addEventListener('click', loadUsersList);
+
+    // 加班管制按鈕綁定
+    document.getElementById('btnSeedDefaultWorkers').addEventListener('click', seedDefaultWorkersToCloud);
+    document.getElementById('btnCopyLastOt').addEventListener('click', copyLastOvertimeBatch);
+    document.getElementById('btnClearOtSelection').addEventListener('click', clearOvertimeSelection);
+    document.getElementById('btnToggleTempWorker').addEventListener('click', function() {
+      document.getElementById('otTempBox').classList.toggle('hidden');
+    });
+    document.getElementById('btnAddTempWorker').addEventListener('click', addTempOtWorker);
+    document.getElementById('otWorkerSearch').addEventListener('input', function() { initOvertimeUI(); });
+    document.getElementById('otWorkItemQuick').addEventListener('change', function() {
+      const val = this.value.trim();
+      if (val) {
+        const ta = document.getElementById('otWorkItem');
+        ta.value = ta.value.trim() ? (ta.value.trim() + '\n' + val) : val;
+        this.value = '';
+      }
+    });
+    document.getElementById('btnSubmitOvertime').addEventListener('click', submitOvertimeReport);
+    document.getElementById('btnPrintCurrentOt').addEventListener('click', function() { openOvertimePrintPreview(null); });
+    document.getElementById('btnWordCurrentOt').addEventListener('click', function() { exportOvertimeToWord(null); });
+    document.getElementById('btnBackFromOtPrint').addEventListener('click', function() { switchTab('overtime'); });
+    document.getElementById('btnPrintOtSheet').addEventListener('click', function() { window.print(); });
+    document.getElementById('btnExportOtPrintWord').addEventListener('click', function() { exportOvertimeToWord(activeOtPrintRecord); });
+    document.getElementById('btnCopyLineReport').addEventListener('click', function() {
+      const txt = document.getElementById('otLineReportText').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() { showAppMsg('✅ 已複製 LINE 群組通報文字，可直接貼上發送！', false); });
+      }
+    });
+    document.getElementById('btnToggleCompManage').addEventListener('click', function() {
+      document.getElementById('otCompanyStatusList').classList.toggle('hidden');
+    });
+    document.getElementById('btnExportOvertimes').addEventListener('click', exportOvertimesToExcel);
+
+    document.getElementById('btnPublicToLogin').addEventListener('click', function() {
+      document.getElementById('publicCardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    });
+    document.getElementById('btnPublicGoInspect').addEventListener('click', function() {
+      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
+      if (token && savedUser) { currentUser = JSON.parse(savedUser); enterApp(); }
+      else {
+        document.getElementById('publicCardView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+        showLoginMsg('請先登入您的工作證帳號，系統將自動帶入機具 [' + targetMachineFromQR + '] 進行檢點', false);
+      }
+    });
+
+    applyI18n();
+    const params = new URLSearchParams(window.location.search);
+    const qrMachine = params.get('machine');
+    if (qrMachine) targetMachineFromQR = qrMachine.trim().toUpperCase();
+
+    const savedMode = getAuthMode();
+    document.getElementById('authModeSelect').value = savedMode;
+    document.getElementById('gasUrlInput').value = getGasUrl();
+    onModeChange();
+
+    const savedId = localStorage.getItem(STORAGE_KEYS.SAVED_ID);
+    const savedPw = localStorage.getItem(STORAGE_KEYS.SAVED_PW);
+    if (savedId) document.getElementById('loginWorkId').value = savedId;
+    if (savedPw) document.getElementById('loginPassword').value = savedPw;
+
+    if (targetMachineFromQR) { loadPublicMachineView(targetMachineFromQR); return; }
+
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+    const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
+    if (token && savedUser) {
+      try { currentUser = JSON.parse(savedUser); enterApp(); } catch (e) {}
+    }
+  });
+</script>
+</body>
+</html>

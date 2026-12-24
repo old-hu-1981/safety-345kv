@@ -75,7 +75,7 @@
     .alert-ok { background: #dcfce7; color: #166534; }
     .hidden { display: none !important; }
     .small-muted { font-size: 12px; color: var(--muted); line-height: 1.5; }
-    /* 最新更新紀錄與版權頁尾樣式 */
+    /* 版權頁尾樣式 */
     .changelog-card {
       background: #ffffff;
       border: 1.5px solid #d1fae5;
@@ -396,22 +396,22 @@
 
     <div id="loginMsg" class="alert alert-err hidden"></div>
 
-    <div class="field">
-      <label data-i18n="authModeLabel">驗證模式</label>
+    <div class="field" style="display:none;" aria-hidden="true">
+      <label data-i18n="authModeLabel"></label>
       <select id="authModeSelect">
-        <option value="gas">Google Apps Script 雲端後端模式</option>
-        <option value="local">本機離線測試模式</option>
+        <option value="gas"></option>
+        <option value="local"></option>
       </select>
     </div>
 
-    <div id="gasUrlBox" class="field">
-      <label>Google Apps Script Web App 網址 (/exec)</label>
-      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+    <div id="gasUrlBox" class="field" style="display:none;" aria-hidden="true">
+      <label></label>
+      <input type="text" id="gasUrlInput" placeholder="" />
     </div>
 
     <div class="field">
       <label data-i18n="workIdLabel">工作證號</label>
-      <input type="text" id="loginWorkId" placeholder="例如：ADMIN01 / OP001" autocomplete="username" />
+      <input type="text" id="loginWorkId" placeholder="請輸入工作證號" autocomplete="username" />
     </div>
 
     <div class="field">
@@ -420,38 +420,16 @@
     </div>
 
     <div class="field" style="display:flex; align-items:center; gap:8px;">
-      <input type="checkbox" id="rememberMe" checked style="width:18px; height:18px; accent-color:var(--primary);" />
+      <input type="checkbox" id="rememberMe" style="width:18px; height:18px; accent-color:var(--primary);" />
       <label for="rememberMe" style="margin:0; font-weight:600;" data-i18n="rememberMe">記住帳號密碼</label>
     </div>
 
     <button type="button" class="btn-primary" id="btnLogin" data-i18n="btnLogin">登入系統</button>
     <button type="button" class="btn-secondary" id="btnShare" data-i18n="btnShare">🔗 複製全工區總入口連結</button>
 
-    <!-- 📢 最新更新紀錄區塊 -->
-    <div class="changelog-card">
-      <div class="changelog-header">📢 最新更新</div>
-
-      <div class="changelog-date">2026-12-20</div>
-      <ul class="changelog-list">
-        <li>「🌙 加班管制」分頁與歷史紀錄新增「🖨️ 列印加班單」及「📄 匯出正式 Word (.docx)」功能，自動產生 A4 正式加班申請表與核章簽名欄</li>
-        <li>最高權限管理員（admin）帳號清單新增「🗑️ 刪除帳號」功能，可直接移除測試或離職人員帳號，並內建防誤刪保護（無法刪除本人與預設 ADMIN01）</li>
-        <li>系統底部新增「📢 最新更新」公告欄，方便全工區工程師與承攬商隨時掌握最新改版功能</li>
-      </ul>
-
-      <div id="moreChangelogLogin" class="hidden">
-        <div class="changelog-date">2026-12-19</div>
-        <ul class="changelog-list">
-          <li>新增「🌙 加班管制」分頁：內建 582 筆在場工作證人員名冊與 13 項潛盾／直井專屬證照標籤，支援一鍵帶入上次班底與新進臨時人員補登</li>
-          <li>加班回報送出後自動產生排版完成之 LINE 群組通報文字，並支援匯出原生 Excel（.xlsx）加班管制總表</li>
-        </ul>
-        <div class="changelog-date">2026-12-15</div>
-        <ul class="changelog-list">
-          <li>機具清冊支援「護貝標示牌 / QR碼」一鍵列印，手機掃描 QR Code 即可免登入查看機具合格證效期與近期檢點狀態</li>
-          <li>支援匯出含機具現場實拍照之原生 Excel 總清冊（.xlsx）與「已離廠退場」狀態篩選</li>
-        </ul>
-      </div>
-
-      <button type="button" class="btn-changelog-more" id="btnToggleChangelogLogin">查看全部更新</button>
+    <div class="changelog-card" style="display:none;" aria-hidden="true">
+      <div id="moreChangelogLogin" class="hidden"></div>
+      <button type="button" class="btn-changelog-more" id="btnToggleChangelogLogin" style="display:none;"></button>
     </div>
 
     <div class="site-copyright">© 2026 胡哲銘 版權所有</div>
@@ -462,7 +440,7 @@
     <div class="top-bar no-print">
       <div>
         <div style="font-weight:800; font-size:15px;">
-          <span id="userHeaderName">系統管理員（ADMIN01）</span>
+          <span id="userHeaderName">系統管理員</span>
           <span class="role-pill" id="userRoleBadge">最高權限管理員</span>
         </div>
         <div class="small-muted" id="userHeaderScope">全工區總覽 · 雲端同步</div>
@@ -688,9 +666,9 @@
       <div id="otSeedBanner" class="pw-box hidden" style="background:#eff6ff; border-color:#bfdbfe;">
         <div style="font-weight:800; color:#1e40af; margin-bottom:4px;">📋 偵測到雲端工作證名冊尚未匯入</div>
         <div class="small-muted" style="margin-bottom:8px;">
-          系統已為您過濾掉離職與證號空白資料，整理出 <strong>582 筆在場人員（含有效證與臨時證）</strong>，請點擊下方按鈕一鍵同步至 Google 試算表。
+          系統已為您過濾掉離職與證號空白資料，整理出 <strong>在場人員名冊</strong>，請點擊下方按鈕一鍵同步至 Google 試算表。
         </div>
-        <button type="button" class="btn-primary" style="background:#1d4ed8;" id="btnSeedDefaultWorkers">📥 一鍵載入並同步 582 筆工作證名冊至雲端</button>
+        <button type="button" class="btn-primary" style="background:#1d4ed8;" id="btnSeedDefaultWorkers">📥 一鍵載入並同步工作證名冊至雲端</button>
       </div>
 
       <!-- 即時人數統計浮動列 -->
@@ -1008,7 +986,7 @@
   var _0x162640=[103,76,86,44,41,123,107,60,90,105,36,124,108,105,84,105,111,94,50,98,70,68,63,67,52,58,91,97,56,124,45,109];
   var _0xb0522d=function(){
     var h=(window.location.hostname||"").toLowerCase();
-    if(!(h.endsWith("safety-345kv.netlify.app")||h.endsWith("old-hu-1981.github.io")||h==="localhost"||h==="127.0.0.1")){
+    if(!(h.endsWith("silly-conkies-75f83b.netlify.app")||h.endsWith("old-hu-1981.github.io")||h==="localhost"||h==="127.0.0.1")){
       document.body.innerHTML='<div style="max-width:460px;margin:80px auto;padding:28px;background:#fff;border:2px solid #dc2626;border-radius:16px;text-align:center;font-family:sans-serif;"><h2 style="color:#991b1b;">⛔ 未經授權之網域存取</h2><p>© 2026 胡哲銘 版權所有</p></div>';
       return;
     }

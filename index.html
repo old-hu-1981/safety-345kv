@@ -1150,7 +1150,11 @@
     var cards=[].slice.call(list.children);
     cards.forEach(function(card,i){
       if(card.querySelector('.otViewBtn'))return;
-      var r=records[i];if(!r)return;
+      var r=records[i];
+      var ct=card.textContent||'';
+      var matched=records.filter(function(x){return x.workItem&&ct.indexOf(String(x.workItem).slice(0,12))>-1;});
+      if(matched.length)r=matched[0];
+      if(!r)return;
       var bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin-top:8px;';
       var vb=document.createElement('button');vb.type='button';vb.className='otViewBtn';vb.textContent='👁 檢視';
       vb.style.cssText='padding:8px 14px;border-radius:8px;border:1px solid #0f5132;background:#ecfdf5;color:#0f5132;';

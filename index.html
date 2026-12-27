@@ -1029,8 +1029,8 @@
       }catch(e){}
       return of.call(this,input,init).then(function(res){
         try{res.clone().json().then(function(j){
-          if(j&&j.user&&j.user.workId)me=j.user;
-          if(j&&Array.isArray(j.overtimes))records=j.overtimes;
+          if(j&&j.user&&j.user.workId){me=j.user;window.__otMe=me;window.__otMeId=me.workId;}
+          if(j&&Array.isArray(j.overtimes)){records=j.overtimes;window.__otRecords=records;}
           if(j&&j.ok&&editingId&&j.id===editingId){editingId=null;var btn=$('btnSubmitOvertime');if(btn)btn.textContent='📤 送出今日加班回報並同步雲端';}
         }).catch(function(){});}catch(e){}
         return res;
@@ -1158,10 +1158,133 @@
       var eb=document.createElement('button');eb.type='button';eb.textContent='✏️ 修改';
       eb.style.cssText='padding:8px 14px;border-radius:8px;border:1px solid #d97706;background:#fffbeb;color:#92400e;';
       eb.onclick=function(){loadForEdit(r);};
-      bar.appendChild(vb);bar.appendChild(eb);card.appendChild(bar);
+      bar.appendChild(vb);if(!me||me.role==='admin'||String(r.reporterId||'').toUpperCase()===String(me.workId).toUpperCase())bar.appendChild(eb);card.appendChild(bar);
     });
   }
   setInterval(addButtons,1200);
+})();
+</script>
+
+<script>
+(function(){
+  var appliedFor=null;
+  function $(id){return document.getElementById(id);}
+  function meId(){
+    var t=document.body.innerText||'';
+    return window.__otMeId||null;
+  }
+  // capture current user from fetch login (separate listener via MutationObserver fallback: read header text)
+  function currentId(){
+    if(window.__otMeId)return window.__otMeId;
+    var m=(document.body.innerText||'').match(/（([A-Z0-9]{3,})）/);
+    return m?m[1]:null;
+  }
+  if(window.fetch&&!window.__otDutyFetch){
+    window.__otDutyFetch=true;var of=window.fetch;
+    window.fetch=function(input,init){
+      try{
+        if(init&&typeof init.body==='string'){
+          var b=JSON.parse(init.body);
+          if((b.action==='submitOvertime'||b.action==='updateOvertime')&&b.overtime&&window.__otMeId){
+            var o=b.overtime;
+            localStorage.setItem('otDuty_'+window.__otMeId,JSON.stringify({director:o.director,safetyOfficer:o.safetyOfficer,cctvOfficer:o.cctvOfficer,siteEngineer:o.siteEngineer,location:o.location,otType:o.otType,endTime:o.endTime}));
+          }
+        }
+      }catch(e){}
+      return of.call(this,input,init).then(function(res){
+        try{res.clone().json().then(function(j){if(j&&j.user&&j.user.workId)window.__otMeId=j.user.workId;}).catch(function(){});}catch(e){}
+        return res;
+      });
+    };
+  }
+  function setSel(id,v){var e=$(id);if(!e||!v)return;for(var i=0;i<e.options.length;i++){if(e.options[i].value===v||e.options[i].textContent.trim()===v){e.selectedIndex=i;e.dispatchEvent(new Event('change',{bubbles:true}));return;}}}
+  setInterval(function(){
+    var id=currentId();if(!id||appliedFor===id)return;
+    var raw=null;try{raw=localStorage.getItem('otDuty_'+id);}catch(e){}
+    if(!raw){appliedFor=id;return;}
+    if(!$('otDirector')||$('otDirector').options.length<2)return;
+    var d=JSON.parse(raw);
+    setSel('otDirector',d.director);setSel('otSafetyOfficer',d.safetyOfficer);
+    setSel('otCctvOfficer',d.cctvOfficer);setSel('otSiteEngineer',d.siteEngineer);
+    appliedFor=id;
+  },1000);
+})();
+</script>
+
+<script>
+(function(){
+  var lastSig='';
+  function reorder(){
+    var list=document.getElementById('otWorkersPickList');
+    if(!list||!window.__otMyAttendees)return;
+    var cards=[].slice.call(list.children);
+    if(cards.length<2)return;
+    var sig=cards.length+'|'+window.__otMyAttendees.join(',');
+    if(sig===lastSig)return;
+    var rank={};window.__otMyAttendees.forEach(function(id,i){rank[id]=i;});
+    var sorted=cards.slice().sort(function(a,b){
+      function r(el){var t=el.textContent||'';for(var id in rank){if(t.indexOf(id)>-1)return rank[id];}return 9999;}
+      return r(a)-r(b);
+    });
+    sorted.forEach(function(c){list.appendChild(c);});
+    lastSig=sig;
+  }
+  if(window.fetch&&!window.__otRankFetch){
+    window.__otRankFetch=true;var of=window.fetch;
+    window.fetch=function(input,init){
+      return of.call(this,input,init).then(function(res){
+        try{res.clone().json().then(function(j){
+          if(j&&j.user&&j.user.workId)window.__otMeId=j.user.workId;
+          if(j&&Array.isArray(j.overtimes)&&window.__otMeId){
+            var mine=j.overtimes.filter(function(r){return String(r.reporterId||'').toUpperCase()===String(window.__otMeId).toUpperCase();});
+            var ids=[];
+            mine.slice(0,5).forEach(function(r){(r.attendees||[]).forEach(function(a){var k=a.workId||a.name;if(k&&ids.indexOf(k)===-1)ids.push(k);});});
+            window.__otMyAttendees=ids;
+          }
+        }).catch(function(){});}catch(e){}
+        return res;
+      });
+    };
+  }
+  setInterval(reorder,1500);
+})();
+</script>
+
+<script>
+(function(){
+  function build(){
+    var list=document.getElementById('otHistoryList');
+    if(!list||document.getElementById('otSearchBar'))return;
+    var bar=document.createElement('div');bar.id='otSearchBar';
+    bar.style.cssText='margin:10px 0;';
+    bar.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      +'<input id="otSearchInput" type="text" placeholder="輸入井編號或日期，如 7-1" style="flex:1;min-width:180px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;">'
+      +'<button type="button" id="otSearchBtn" style="padding:10px 18px;border:0;border-radius:10px;background:#0f5132;color:#fff;font-weight:700;">搜尋</button>'
+      +'<button type="button" id="otSearchClear" style="padding:10px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#f1f5f9;">清除</button></div>'
+      +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">'
+      +'<button type="button" data-mode="today" class="otQuick" style="padding:6px 14px;border-radius:999px;border:1px solid #0f5132;background:#ecfdf5;color:#0f5132;">今天</button>'
+      +'<button type="button" data-mode="30d" class="otQuick" style="padding:6px 14px;border-radius:999px;border:1px solid #0f5132;background:#ecfdf5;color:#0f5132;">最近30天</button>'
+      +'<button type="button" data-mode="mine" class="otQuick" style="padding:6px 14px;border-radius:999px;border:1px solid #0f5132;background:#ecfdf5;color:#0f5132;">只看我的</button></div>';
+    list.parentNode.insertBefore(bar,list);
+    function apply(mode){
+      var q=(document.getElementById('otSearchInput').value||'').trim();
+      var cards=[].slice.call(list.children);var recs=window.__otRecords||[];
+      var now=new Date();var today=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
+      cards.forEach(function(card,i){
+        var r=recs[i]||{};var show=true;
+        if(q){var hay=[r.workDate,r.workItem,r.location,r.reporterName,card.textContent].join(' ');show=hay.indexOf(q)>-1;}
+        if(show&&mode==='today')show=String(r.workDate||'').slice(0,10)===today;
+        if(show&&mode==='30d'){var d=new Date(r.workDate);show=!isNaN(d)&&(now-d)<=30*864e5&&d<=now;}
+        if(show&&mode==='mine')show=window.__otMeId&&String(r.reporterId||'').toUpperCase()===String(window.__otMeId).toUpperCase();
+        card.style.display=show?'':'none';
+      });
+    }
+    document.getElementById('otSearchBtn').onclick=function(){apply('');};
+    document.getElementById('otSearchInput').addEventListener('keydown',function(e){if(e.key==='Enter')apply('');});
+    document.getElementById('otSearchClear').onclick=function(){document.getElementById('otSearchInput').value='';apply('');};
+    bar.querySelectorAll('.otQuick').forEach(function(b){b.onclick=function(){apply(b.dataset.mode);};});
+  }
+  setInterval(build,1200);
 })();
 </script>
 </body>

@@ -1152,8 +1152,16 @@
       if(card.querySelector('.otViewBtn'))return;
       var r=records[i];
       var ct=card.textContent||'';
-      var matched=records.filter(function(x){return x.workItem&&ct.indexOf(String(x.workItem).slice(0,12))>-1;});
-      if(matched.length)r=matched[0];
+      var best=null,bestScore=-1;
+      records.forEach(function(x){
+        var score=0;
+        if(x.workItem){String(x.workItem).split(/[\s,，、\[\]]+/).forEach(function(t){if(t.length>=2&&ct.indexOf(t)>-1)score+=3;});}
+        if(x.reporterName&&ct.indexOf(x.reporterName)>-1)score+=2;
+        if(x.workDate&&ct.indexOf(String(x.workDate).slice(0,10).replace(/-/g,'/'))>-1)score+=2;
+        (x.attendees||[]).slice(0,3).forEach(function(a){if(a.name&&ct.indexOf(a.name)>-1)score+=1;});
+        if(score>bestScore){bestScore=score;best=x;}
+      });
+      if(best&&bestScore>=3)r=best;
       if(!r)return;
       var bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;margin-top:8px;';
       var vb=document.createElement('button');vb.type='button';vb.className='otViewBtn';vb.textContent='👁 檢視';
@@ -1289,6 +1297,40 @@
     bar.querySelectorAll('.otQuick').forEach(function(b){b.onclick=function(){apply(b.dataset.mode);};});
   }
   setInterval(build,1200);
+})();
+</script>
+
+<script>
+(function(){
+  // capture backend url + token from existing requests
+  if(window.fetch&&!window.__otCapFetch){
+    window.__otCapFetch=true;var of=window.fetch;
+    window.fetch=function(input,init){
+      try{
+        var url=typeof input==='string'?input:(input&&input.url);
+        if(url&&url.indexOf('script.google')>-1)window.__otGasUrl=url;
+        if(init&&typeof init.body==='string'){var b=JSON.parse(init.body);if(b.token)window.__otToken=b.token;}
+      }catch(e){}
+      return of.call(this,input,init);
+    };
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest?e.target.closest('button'):null;
+    if(!btn||btn.textContent.indexOf('刪除帳號')===-1)return;
+    var card=btn;
+    for(var i=0;i<6&&card;i++){if(card.textContent&&/單位/.test(card.textContent))break;card=card.parentElement;}
+    var m=card?card.textContent.match(/[（(]\s*([A-Za-z0-9_-]+)\s*[）)]/):null;
+    var workId=m?m[1]:null;
+    if(!workId)return;
+    e.preventDefault();e.stopPropagation();
+    if(window.__otMeId&&String(workId).toUpperCase()===String(window.__otMeId).toUpperCase()){alert('不能刪除自己的帳號');return;}
+    if(!confirm('確定要刪除帳號「'+workId+'」嗎？刪除後無法復原。'))return;
+    if(!window.__otGasUrl||!window.__otToken){alert('請先重新整理頁面再試一次');return;}
+    fetch(window.__otGasUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'deleteUser',token:window.__otToken,workId:workId})})
+      .then(function(r){return r.json();})
+      .then(function(j){if(j.ok){alert('帳號已刪除');location.reload();}else alert(j.error||'刪除失敗');})
+      .catch(function(){alert('刪除失敗，請再試一次');});
+  },true);
 })();
 </script>
 </body>
